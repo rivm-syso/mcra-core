@@ -1,5 +1,6 @@
 ﻿using MCRA.General.Action.Serialization;
 using MCRA.General.Action.Settings;
+using MCRA.Utils.Xml;
 using ModuleSettingsType = (string moduleId, (string key, string value)[])[];
 
 namespace MCRA.General.Test.UnitTests.Action.Serialization {
@@ -333,6 +334,64 @@ namespace MCRA.General.Test.UnitTests.Action.Serialization {
             Assert.IsTrue(settingsDto.PopulationsSettings.PopulationSubsetSelection);
             Assert.AreEqual(99, settingsDto.PopulationsSettings.NominalPopulationBodyWeight);
             Assert.IsNull(settingsDto.PopulationsSettings.IndividualDaySubsetDefinition);
+        }
+
+        [TestMethod]
+        public void ProjectSettingsSerializer_TestSerializeLoopSettings() {
+            var loopConfig = new ComplexLoopConfig {
+                LoopItems = [
+                    new () {
+                        ShortName = "Test1",
+                        DataSources = [
+                            new() {
+                                Name = "testds1.zip",
+                                SourceTableGroup = SourceTableGroup.Survey
+                            }
+                        ],
+                        ModuleConfigurations = [
+                            new () {
+                                ActionType = ActionType.Populations,
+                                Settings = [
+                                    new() {
+                                        ItemTypeString = "NominalPopulationBodyWeight",
+                                        Value = "88"
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    new () {
+                        ShortName = "Test2",
+                        DataSources = [
+                            new() {
+                                Name = "testds2.zip",
+                                SourceTableGroup = SourceTableGroup.Survey
+                            }
+                        ],
+                        ModuleConfigurations = [
+                            new () {
+                                ActionType = ActionType.Populations,
+                                Settings = [
+                                    new() {
+                                        ItemTypeString = "NominalPopulationBodyWeight",
+                                        Value = "120"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            };
+
+            var loopSettings = new LoopSettings(loopConfig);
+
+            var loopSettingsXml = XmlSerialization.ToXml(loopSettings, true);
+
+            var loopSettingsDeser = XmlSerialization.FromXml<LoopSettings>(loopSettingsXml);
+            Assert.IsNotNull(loopSettingsDeser);
+            var loopConfigDeser = loopSettingsDeser.GetConfig<ComplexLoopConfig>();
+            Assert.IsNotNull(loopConfigDeser);
+            Assert.HasCount(2, loopConfigDeser.LoopItems);
         }
     }
 }

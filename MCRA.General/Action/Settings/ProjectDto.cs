@@ -61,6 +61,7 @@ namespace MCRA.General.Action.Settings {
         [XmlArrayItem("ScopeKeysFilter")]
         public virtual List<ScopeKeysFilter> ScopeKeysFilters { get; set; } = [];
 
+        [Obsolete("This functionality has been superseded by a separate loop settings configuration")]
         public virtual HashSet<ScopingType> LoopScopingTypes { get; set; } = [];
         #endregion
 

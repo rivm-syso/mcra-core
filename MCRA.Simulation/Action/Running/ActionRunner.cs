@@ -50,11 +50,20 @@ namespace MCRA.Simulation.Action {
             section.WriteToOutputSummaryRecursive(header, ref order, Guid.NewGuid(), false, false);
         }
 
-        public void ValidateData(ActionMapping actionMapping, ICompiledLinkManager linkManager) {
+        public void ValidateData(
+            ActionMapping actionMapping,
+            ICompiledLinkManager linkManager,
+            params SourceTableGroup[] skipTableGroups
+        ) {
+            var skipTableGroupsMap = skipTableGroups?.ToHashSet() ?? [];
+
             var moduleMappings = actionMapping.GetModuleMappings()
                 .Where(r => r.IsVisible).ToList();
             foreach (var moduleMapping in moduleMappings) {
-                if (moduleMapping.IsSpecified && !moduleMapping.IsCompute) {
+                if (moduleMapping.IsSpecified &&
+                    !moduleMapping.IsCompute &&
+                    !skipTableGroupsMap.Contains(moduleMapping.TableGroup)
+                ) {
                     var actionCalculator = moduleMapping.ActionCalculator;
                     linkManager.LoadScope(moduleMapping.TableGroup);
                     var readingReports = actionCalculator.GetDataReadingReport(linkManager);

@@ -338,23 +338,21 @@ namespace MCRA.Simulation.Commander.Actions.RunAction {
             TaskData task,
             LoopSettings loopDef
         ) {
-            var xmlString = loopDef.LoopConfiguration.OuterXml;
-
             switch (loopDef.LoopType) {
                 case McraLoopType.Scoping:
-                    var scopeConfig = XmlSerialization.FromXml<ScopeLoopConfig>(xmlString);
+                    var scopeConfig = loopDef.GetConfig<ScopeLoopConfig>();
                     createScopeLoopItems(rdmFactory, dsConfig, project, task, scopeConfig);
                     break;
                 case McraLoopType.DataSource:
-                    var dsLoopConfig = XmlSerialization.FromXml<DataSourceLoopConfig>(xmlString);
+                    var dsLoopConfig = loopDef.GetConfig<DataSourceLoopConfig>();
                     createDataSourceLoopItems(dsConfig, project, task, dsLoopConfig);
                     break;
                 case McraLoopType.Setting:
-                    var settingsLoopConfig = XmlSerialization.FromXml<SettingLoopConfig>(xmlString);
+                    var settingsLoopConfig = loopDef.GetConfig<SettingLoopConfig>();
                     createSettingLoopItems(project.ActionType, dsConfig, task, settingsLoopConfig);
                     break;
                 case McraLoopType.Complex:
-                    var complexLoopConfig = XmlSerialization.FromXml<ComplexLoopConfig>(xmlString);
+                    var complexLoopConfig = loopDef.GetConfig<ComplexLoopConfig>();
                     createComplexLoopItems(dsConfig, project, task, complexLoopConfig);
                     break;
                 default:
@@ -406,7 +404,6 @@ namespace MCRA.Simulation.Commander.Actions.RunAction {
             TaskData task,
             DataSourceLoopConfig loopConfig
         ) {
-            var actionMapping = ActionMappingFactory.Create(project, project.ActionType);
             var loopSourceIds = dsConfig.GetRawDataSourceIds(loopConfig.SourceTableGroup);
 
             //Create the project XMLs for the data sources
@@ -414,28 +411,41 @@ namespace MCRA.Simulation.Commander.Actions.RunAction {
                 //exclude all data source versions except current id
                 DataSourceMappingRecord loopDsmr = null;
                 var newDsConfig = new DataSourceConfiguration();
-
+                //boolean to signal whether to skip task because of filtering
+                var skipTask = false;
                 foreach (var dsmr in dsConfig.DataSourceMappingRecords) {
                     if (dsmr.SourceTableGroup == loopConfig.SourceTableGroup) {
                         //only add the one record to the new ds config
                         if (dsmr.IdRawDataSourceVersion == dsId) {
-                            loopDsmr = dsmr;
-                            newDsConfig.DataSourceMappingRecords.Add(dsmr);
+                            //filter data sources from the loop data source group
+                            //where any name is mentioned in the filter list, using the `ExcludeNames`
+                            //flag to either exclude or include names in the list
+                            if (loopConfig.ExcludeNames == loopConfig.NamesFilter.Contains(dsmr.Name, StringComparer.OrdinalIgnoreCase)) {
+                                //skip this subtask
+                                skipTask = true;
+                                continue;
+                            } else {
+                                loopDsmr = dsmr;
+                                newDsConfig.DataSourceMappingRecords.Add(dsmr);
+                            }
                         }
                     } else {
                         newDsConfig.DataSourceMappingRecords.Add(dsmr);
                     }
                 }
-                var subTaskName = $"{dsId}-{loopDsmr.Name}";
 
-                var subTask = new TaskData {
-                    Description = subTaskName,
-                    ActionType = project.ActionType,
-                    DataSourceConfiguration = newDsConfig,
-                    SettingsXml = task.SettingsXml
-                };
+                if (!skipTask) {
+                    var subTaskName = $"{dsId}-{loopDsmr.Name}";
 
-                task.ChildTasks.Add(subTask);
+                    var subTask = new TaskData {
+                        Description = subTaskName,
+                        ActionType = project.ActionType,
+                        DataSourceConfiguration = newDsConfig,
+                        SettingsXml = task.SettingsXml
+                    };
+
+                    task.ChildTasks.Add(subTask);
+                }
             }
         }
 
@@ -472,28 +482,27 @@ namespace MCRA.Simulation.Commander.Actions.RunAction {
             var actionMapping = ActionMappingFactory.Create(project, project.ActionType);
             //Create the project XMLs for the data sources
             foreach (var loopItem in loopConfig.LoopItems) {
-                var subTaskName = $"{loopItem.DisplayName}";
                 var settings = XmlSerialization.FromXml<ProjectDto>(task.SettingsXml);
 
-                foreach(var modConfig in loopItem.ModuleConfigurations) {
+                foreach (var modConfig in loopItem.ModuleConfigurations) {
                     var modSettings = settings.GetModuleConfiguration(modConfig.ActionType);
                     modSettings.Apply(modConfig);
                 }
 
-                foreach(var scopeFilter in loopItem.ScopeKeysFilters) {
+                foreach (var scopeFilter in loopItem.ScopeKeysFilters) {
                     settings.SetFilterCodes(scopeFilter.ScopingType, scopeFilter.SelectedCodes);
                 }
 
                 var loopDs = dsConfig;
-                if(loopItem.DataSources.Count > 0) {
+                if (loopItem.DataSources.Count > 0) {
                     var loopDsDict = loopItem.DataSources
                         .GroupBy(d => d.SourceTableGroup)
                         .ToDictionary(g => g.Key, g => g.Select(d => d.Name).ToHashSet());
                     loopDs = new DataSourceConfiguration();
 
                     foreach (var dsmr in dsConfig.DataSourceMappingRecords) {
-                        if(loopDsDict.TryGetValue(dsmr.SourceTableGroup, out var dsNames)) {
-                            if(dsNames.Contains(dsmr.Name)) {
+                        if (loopDsDict.TryGetValue(dsmr.SourceTableGroup, out var dsNames)) {
+                            if (dsNames.Contains(dsmr.Name)) {
                                 loopDs.DataSourceMappingRecords.Add(dsmr);
                             }
                         } else {
@@ -503,7 +512,7 @@ namespace MCRA.Simulation.Commander.Actions.RunAction {
                 }
 
                 var subTask = new TaskData {
-                    Description = subTaskName,
+                    Description = loopItem.DisplayName,
                     ActionType = project.ActionType,
                     DataSourceConfiguration = loopDs,
                     SettingsXml = XmlSerialization.ToXml(settings)
