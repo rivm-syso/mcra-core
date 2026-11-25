@@ -38,12 +38,13 @@ namespace MCRA.Simulation.OutputGeneration.Views {
 
                 if (riskRecords.All(r => string.IsNullOrEmpty(r.BiologicalMatrix))) {
                     hiddenProperties.Add(nameof(SubstanceRiskDistributionRecord.BiologicalMatrix));
-                    hiddenProperties.Add(nameof(SubstanceRiskDistributionRecord.ExpressionType));
-                } else if (riskRecords.All(r => string.IsNullOrEmpty(r.ExpressionType))) {
+                }
+                if (riskRecords.All(r => string.IsNullOrEmpty(r.ExpressionType))) {
                     hiddenProperties.Add(nameof(SubstanceRiskDistributionRecord.ExpressionType));
                 }
 
                 var unstratifiedHiddenProperties = new List<string>(hiddenProperties) { "Stratification" };
+
                 var panelBuilder = new HtmlTabPanelBuilder();
                 foreach (var targetUnit in Model.TargetUnits) {
                     var target = targetUnit?.Target;
@@ -102,7 +103,13 @@ namespace MCRA.Simulation.OutputGeneration.Views {
                         .OrderByDescending(c => c.IsCumulativeRecord)
                         .ThenByDescending(c => isUncertainty ? c.MedianProbabilityOfCriticalEffect : c.ProbabilityOfCriticalEffect)
                         .ToList();
-
+                    var extraHiddenProperties = new List<string>();
+                    if (records.All(r => string.IsNullOrEmpty(r.BiologicalMatrix))) {
+                        extraHiddenProperties.Add(nameof(SubstanceRiskDistributionRecord.BiologicalMatrix));
+                    }
+                    if (records.All(r => string.IsNullOrEmpty(r.ExpressionType))) {
+                        extraHiddenProperties.Add(nameof(SubstanceRiskDistributionRecord.ExpressionType));
+                    }
                     panelSb.AppendTable(
                         Model,
                         records,
@@ -111,7 +118,7 @@ namespace MCRA.Simulation.OutputGeneration.Views {
                         caption: $"Risk statistics by substance.",
                         saveCsv: true,
                         sortable: true,
-                        hiddenProperties: unstratifiedHiddenProperties
+                        hiddenProperties: [.. unstratifiedHiddenProperties.Union(extraHiddenProperties)]
                     );
 
                     panelBuilder.AddPanel(
@@ -142,6 +149,13 @@ namespace MCRA.Simulation.OutputGeneration.Views {
                             .ThenByDescending(c => c.IsCumulativeRecord)
                             .ThenByDescending(c => isUncertainty ? c.MedianProbabilityOfCriticalEffect : c.ProbabilityOfCriticalEffect)
                             .ToList();
+                        extraHiddenProperties = new List<string>();
+                        if (stratifiedRecords.All(r => string.IsNullOrEmpty(r.BiologicalMatrix))) {
+                            extraHiddenProperties.Add(nameof(SubstanceRiskDistributionRecord.BiologicalMatrix));
+                        }
+                        if (stratifiedRecords.All(r => string.IsNullOrEmpty(r.ExpressionType))) {
+                            extraHiddenProperties.Add(nameof(SubstanceRiskDistributionRecord.ExpressionType));
+                        }
                         panelSb.AppendTable(
                             Model,
                             stratifiedRecords.Where(c => c.PercentagePositives > 0).ToList(),
@@ -151,7 +165,7 @@ namespace MCRA.Simulation.OutputGeneration.Views {
                             saveCsv: true,
                             sortable: true,
                             rotate: false,
-                            hiddenProperties: hiddenProperties
+                            hiddenProperties: [.. hiddenProperties.Union(extraHiddenProperties)]
                         );
 
                         panelBuilder.AddPanel(

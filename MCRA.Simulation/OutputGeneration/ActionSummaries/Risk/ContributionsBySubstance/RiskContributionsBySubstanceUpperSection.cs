@@ -84,7 +84,7 @@ namespace MCRA.Simulation.OutputGeneration {
                 )
                 .AsParallel()
                 .Select(kvp => createContributionRecord(
-                    individualEffects.First().Target,
+                    kvp.Target,
                     [.. kvp.Value.Where(c => simulatedIndividualIds.Contains(c.SimulatedIndividualId))],
                     kvp.Key,
                     riskMetricType,

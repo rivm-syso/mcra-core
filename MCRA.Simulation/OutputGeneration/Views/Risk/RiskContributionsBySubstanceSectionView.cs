@@ -24,81 +24,94 @@ namespace MCRA.Simulation.OutputGeneration.Views {
             //Render HTML
             if (results.Count != 0) {
                 var panelBuilder = new HtmlTabPanelBuilder();
-                var unstratifiedRecords = Model.ContributionRecords
-                    .Where(r => string.IsNullOrEmpty(r.Stratification))
-                    .OrderByDescending(r => r.MeanContribution)
-                    .OrderByDescending(r => r.Contribution)
-                    .ToList();
-                if (unstratifiedRecords.Count > 0) {
-                    var panelSb = new StringBuilder();
-                    var chartCreator = new RiskContributionsBySubstancePieChartCreator(Model.SectionId, unstratifiedRecords, isUncertainty);
-                    panelSb.AppendChart(
-                        "RiskContributionsBySubstanceTotalChart",
-                        chartCreator,
-                        ChartFileType.Svg,
-                        Model,
-                        ViewBag,
-                        chartCreator.Title,
-                        true
-                    );
+                {
+                    var groups = results
+                        .Where(r => string.IsNullOrEmpty(r.Stratification))
+                        .GroupBy(c => c.BiologicalMatrix)
+                        .ToList();
+                    if (groups.Count > 0) {
+                        foreach (var group in groups) {
+                            var unstratifiedRecords = group
+                                .OrderByDescending(r => r.MeanContribution)
+                                .ThenBy(r => r.Contribution)
+                                .ToList();
+                            var panelSb = new StringBuilder();
+                            var chartCreator = new RiskContributionsBySubstancePieChartCreator($"{Model.SectionId}_{group.Key}", unstratifiedRecords, isUncertainty);
+                            panelSb.AppendChart(
+                                $"RiskContributionsBySubstanceTotal{group.Key}Chart",
+                                chartCreator,
+                                ChartFileType.Svg,
+                                Model,
+                                ViewBag,
+                                chartCreator.Title,
+                                true
+                            );
 
-                    panelSb.AppendDescriptionParagraph($"Total distribution {unstratifiedRecords.Count} substances.");
-                    panelSb.AppendTable(
-                        Model,
-                        unstratifiedRecords,
-                        "RiskContributionsBySubstanceTotalTable",
-                        ViewBag,
-                        caption: $"Risk contributions by substance (total distribution).",
-                        saveCsv: true,
-                        displayLimit: 10,
-                        hiddenProperties: unstratifiedHiddenProperties
-                    );
-                    panelBuilder.AddPanel(
-                        id: "RiskContributionsPanel",
-                        title: "Contributions",
-                        hoverText: "Contributions",
-                        content: new HtmlString(panelSb.ToString())
-                    );
+                            panelSb.AppendDescriptionParagraph($"Total distribution {unstratifiedRecords.Count} substances.");
+                            panelSb.AppendTable(
+                                Model,
+                                unstratifiedRecords,
+                                $"RiskContributionsBySubstanceTotal{group.Key}Table",
+                                ViewBag,
+                                caption: $"Risk contributions by substance (total distribution).",
+                                saveCsv: true,
+                                displayLimit: 10,
+                                hiddenProperties: unstratifiedHiddenProperties
+                            );
+                            panelBuilder.AddPanel(
+                                id: $"RiskContributionsPanel_{group.Key}",
+                                title: $"Contributions {group.Key}",
+                                hoverText: $"Contributions {group.Key}",
+                                content: new HtmlString(panelSb.ToString())
+                            );
+                        }
+                    }
                 }
-                var stratifiedRecords = results
-                    .Where(r => !string.IsNullOrEmpty(r.Stratification))
-                    .OrderBy(r => r.Stratification)
-                    .OrderByDescending(r => r.MeanContribution)
-                    .OrderByDescending(r => r.Contribution)
-                    .Cast<RiskContributionBySubstanceRecord>()
-                    .ToList();
-                if (stratifiedRecords.Count > 0) {
-                    // Render stratified records
-                    var panelSb = new StringBuilder();
-                    var barChartCreator = new RiskContributionBySubstanceTotalStackedBarChartCreator(Model.SectionId, stratifiedRecords, isUncertainty);
+                {
+                    var groups = results
+                        .Where(r => !string.IsNullOrEmpty(r.Stratification))
+                        .GroupBy(c => c.BiologicalMatrix)
+                        .ToList();
+                    if (groups.Count > 0) {
+                        foreach (var group in groups) {
+                            var panelSb = new StringBuilder();
+                            var stratifiedRecords = group
+                                .OrderBy(r => r.Stratification)
+                                .ThenBy(r => r.MeanContribution)
+                                .ThenBy(r => r.Contribution)
+                                .Cast<RiskContributionBySubstanceRecord>()
+                                .ToList();
 
-                    panelSb.AppendChart(
-                        name: $"RiskContributionsBySubstanceTotalStratifiedChart",
-                        section: Model,
-                        viewBag: ViewBag,
-                        caption: barChartCreator.Title,
-                        chartCreator: barChartCreator,
-                        fileType: ChartFileType.Svg,
-                        saveChartFile: true
-                    );
-                    panelSb.AppendTable(
-                        Model,
-                        stratifiedRecords,
-                        $"RiskContributionsBySubstanceTotalStratifiedTable",
-                        ViewBag,
-                        caption: $"Risk contributions by substance (total distribution).",
-                        saveCsv: true,
-                        hiddenProperties: hiddenProperties
-                    );
-
-                    panelBuilder.AddPanel(
-                        id: "RiskContributionsStratifiedPanel",
-                        title: "Stratified contributions",
-                        hoverText: "Stratified contributions",
-                        content: new HtmlString(panelSb.ToString())
-                    );
+                            // Render stratified records
+                            var barChartCreator = new RiskContributionBySubstanceTotalStackedBarChartCreator($"{Model.SectionId}_{group.Key}", stratifiedRecords, isUncertainty);
+                            panelSb.AppendChart(
+                                name: $"RiskContributionsBySubstanceTotalStratified{group.Key}Chart",
+                                section: Model,
+                                viewBag: ViewBag,
+                                caption: barChartCreator.Title,
+                                chartCreator: barChartCreator,
+                                fileType: ChartFileType.Svg,
+                                saveChartFile: true
+                            );
+                            panelSb.AppendTable(
+                                Model,
+                                stratifiedRecords,
+                                $"RiskContributionsBySubstanceTotalStratified{group.Key}Table",
+                                ViewBag,
+                                caption: $"Risk contributions by substance (total distribution).",
+                                saveCsv: true,
+                                hiddenProperties: hiddenProperties
+                            );
+                            panelBuilder.AddPanel(
+                                id: $"RiskContributionsStratified_{group.Key}",
+                                title: $"Stratified contributions {group.Key}",
+                                hoverText: $"Stratified contributions  {group.Key}\",",
+                                content: new HtmlString(panelSb.ToString())
+                            );
+                        }
+                    }
+                    panelBuilder.RenderPanel(sb, collapseSingleTab: true);
                 }
-                panelBuilder.RenderPanel(sb, collapseSingleTab: true);
             } else {
                 sb.AppendNotification("No positive exposures.");
             }

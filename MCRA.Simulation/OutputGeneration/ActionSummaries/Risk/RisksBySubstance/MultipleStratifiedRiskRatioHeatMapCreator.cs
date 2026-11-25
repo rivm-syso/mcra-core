@@ -13,7 +13,7 @@ namespace MCRA.Simulation.OutputGeneration {
         public override string ChartId {
             get {
                 var pictureId = "30387922-c986-4b96-a27b-56fa930c7446";
-                return StringExtensions.CreateFingerprint(_section.SectionId + pictureId + _targetUnit.BiologicalMatrix.ToString());
+                return StringExtensions.CreateFingerprint(_section.SectionId + pictureId + _targetUnit?.BiologicalMatrix.ToString());
             }
         }
 
@@ -28,7 +28,7 @@ namespace MCRA.Simulation.OutputGeneration {
             _records = [.. _section.StratifiedMultipleRiskRecords
                 .SingleOrDefault(c => c.Target == _targetUnit?.Target)
                 .Records
-                .Where(c => _section.RiskMetric == RiskMetricType.HazardExposureRatio 
+                .Where(c => _section.RiskMetric == RiskMetricType.HazardExposureRatio
                     ? c.PLowerRiskNom < _section.RightMargin && !string.IsNullOrEmpty(c.Stratification)
                     : c.PUpperRiskNom > _section.LeftMargin && !string.IsNullOrEmpty(c.Stratification))];
             Height = 150 + _records.Count * 20;

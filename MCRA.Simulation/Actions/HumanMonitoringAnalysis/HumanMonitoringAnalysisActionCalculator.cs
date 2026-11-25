@@ -169,7 +169,7 @@ namespace MCRA.Simulation.Actions.HumanMonitoringAnalysis {
 
             // Create individual day collections, imputed for missing body weights
             var simulatedIndividualDays = HbmIndividualDaysGenerator
-                .CreateSimulatedIndividualDays(data.HbmSampleSubstanceCollections)
+                .CreateSimulatedIndividualDays(data.HbmSampleSubstanceCollections, ModuleConfig.TimePointAnalysis)
                 .ToList();
             IndividualDaysGenerator.ImputeBodyWeight(simulatedIndividualDays.Select(d => d.SimulatedIndividual).Distinct());
 

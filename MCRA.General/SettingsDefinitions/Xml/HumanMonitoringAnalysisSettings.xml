@@ -147,6 +147,15 @@
     <ValueType>Boolean</ValueType>
   </SettingsItem>
   <SettingsItem>
+    <Id>TimePointAnalysis</Id>
+    <Name>Time point analysis</Name>
+    <Description>
+      Treat measurements of different time points as independent measurements (also for the same individual)
+      and stratify outputs by time point.
+    </Description>
+    <ValueType>Boolean</ValueType>
+  </SettingsItem>
+  <SettingsItem>
     <Id>OccupationalExposureAssessment</Id>
     <Name>Occupational exposure assessment</Name>
     <Description>

@@ -31,5 +31,11 @@
       <ShortName>Age</ShortName>
       <Description>Stratify individuals by age group.</Description>
     </Unit>
+    <Unit>
+      <Id>Timepoint</Id>
+      <Name>Timepoint</Name>
+      <ShortName>Timepoint</ShortName>
+      <Description>Stratify individuals by timepoint.</Description>
+    </Unit>
   </Units>
 </UnitDefinition>

@@ -31,7 +31,7 @@ namespace MCRA.Simulation.Objects {
 
         public double? Age { get; set; } = individual.Age;
 
-        public double? Height  => individual.Height;
+        public double? Height => individual.Height;
 
         public double? BodySurfaceArea => individual.BodySurfaceArea;
 
@@ -58,9 +58,12 @@ namespace MCRA.Simulation.Objects {
                 Gender = Gender,
                 OccupationalScenario = OccupationalScenario,
                 IndividualProperties = IndividualProperties.Values
-                    .ToDictionary(r => r.IndividualProperty)
+                    .ToDictionary(r => r.IndividualProperty),
+                Timepoint = Timepoint
+
             };
         }
+        public IndividualTimePoint Timepoint { get; set; }
 
         public override string ToString() {
             return $"[{GetHashCode():X8}] {Id:000} {Code} (Indiv: {Individual})";

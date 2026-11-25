@@ -34,7 +34,7 @@ namespace MCRA.Simulation.OutputGeneration {
                 )
                 .AsParallel()
                 .Select(kvp => createContributionRecord(
-                        individualEffects.First().Target,
+                        kvp.Target,
                         kvp.Value,
                         kvp.Key,
                         riskMetricType,
@@ -52,7 +52,7 @@ namespace MCRA.Simulation.OutputGeneration {
                     )
                     .AsParallel()
                     .SelectMany(kvp => createContributionRecords(
-                        individualEffects.First().Target,
+                        kvp.Target,
                         kvp.Value,
                         kvp.Key,
                         riskMetricType,

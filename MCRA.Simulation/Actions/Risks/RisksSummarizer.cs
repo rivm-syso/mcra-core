@@ -10,6 +10,7 @@ using MCRA.Simulation.Calculators.Stratification;
 using MCRA.Simulation.OutputGeneration;
 using MCRA.Simulation.OutputGeneration.ActionSummaries.Risk;
 using MCRA.Utils.ExtensionMethods;
+using Microsoft.AspNetCore.Mvc;
 
 namespace MCRA.Simulation.Actions.Risks {
 
@@ -52,7 +53,7 @@ namespace MCRA.Simulation.Actions.Risks {
                 return;
             }
 
-            var stratifier = getPopulationStratifier(data);
+            var stratifier = getPopulationStratifier(data, result);
 
             var isHazardDistribution = data.HazardCharacterisationModelsCollections
                 .SelectMany(r => r.HazardCharacterisationModels)
@@ -647,7 +648,7 @@ namespace MCRA.Simulation.Actions.Risks {
             SectionHeader header
         ) {
             var outputSettings = new ModuleOutputSectionsManager<RisksSections>(outputConfig, ActionType);
-            var stratifier = getPopulationStratifier(data);
+            var stratifier = getPopulationStratifier(data, result);
             var subHeader = header.GetSubSectionHeader<RiskSummarySection>();
             if (subHeader == null) {
                 return;
@@ -1505,7 +1506,7 @@ namespace MCRA.Simulation.Actions.Risks {
             subHeader.SaveSummarySection(section);
         }
 
-        private PopulationStratifier getPopulationStratifier(ActionData data) {
+        private PopulationStratifier getPopulationStratifier(ActionData data, RisksActionResult result) {
             var outputStratifiers = new List<ISimplePopulationStratifier>();
             if (_configuration.OccupationalExposureAssessment) {
                 // The CaseControl stratifier returns only 'Case' or 'Control',
@@ -1527,6 +1528,11 @@ namespace MCRA.Simulation.Actions.Risks {
                 if (_configuration.OutputStratificationVariable == OutputStratificationVariable.Age) {
                     var ageStratifier = new AgeStratifier([.. _configuration.AgeStratificationBoundaries]);
                     outputStratifiers.Add(ageStratifier);
+                }
+                if (result.IndividualRisks.Any(r => r.SimulatedIndividual.Timepoint != null)) {
+                    var timepoints = result.IndividualRisks.Select(r => r.SimulatedIndividual.Timepoint).Distinct().ToList();
+                    var timepointStratifier = new TimepointStratifier(timepoints);
+                    outputStratifiers.Add(timepointStratifier);
                 }
             }
             return new PopulationStratifier(outputStratifiers);
