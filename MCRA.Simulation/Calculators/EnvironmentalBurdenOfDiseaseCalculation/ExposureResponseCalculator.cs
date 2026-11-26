@@ -63,7 +63,10 @@ namespace MCRA.Simulation.Calculators.EnvironmentalBurdenOfDiseaseCalculation {
             int seed
         ) {
             var exposureResponseResults = new List<ExposureResponseResult>();
-            var percentileIntervals = getPercentileIntervalsFromBinBoundaries(_defaultBinBoundaries);
+            var percentileIntervals = getPercentileIntervalsFromBinBoundaries(
+                _defaultBinBoundaries,
+                SubgroupIntervalBoundType.RightInclusive
+            );
             foreach (var exposureResponseFunctionModel in exposureResponseFunctionModels) {
                 // Get exposures for target
                 if (!exposuresCollections.TryGetValue(exposureResponseFunctionModel.TargetUnit.Target, out var targetExposures)) {
@@ -167,12 +170,19 @@ namespace MCRA.Simulation.Calculators.EnvironmentalBurdenOfDiseaseCalculation {
             var bins = getIntervals(exposureLevels, percentages, subgroupIntervalBound);
             var topBin = bins.Last();
             if (topBin.PercentileInterval.Upper != 100) {
-                var exposureInterval = new ExposureInterval() {
-                    Lower = topBin.ExposureInterval.Upper,
-                    Upper = double.NaN,
-                    SubgroupIntervalBoundType = subgroupIntervalBound
-                };
-                var percentileInterval = new PercentileInterval(topBin.PercentileInterval.Upper, 100.0);
+                var exposureInterval = new ExposureInterval(
+                    topBin.ExposureInterval.Upper,
+                    double.NaN,
+                    subgroupIntervalBound.GetLeftBoundType(),
+                    subgroupIntervalBound.GetRightBoundType(),
+                    double.NaN
+                );
+                var percentileInterval = new PercentileInterval(
+                    topBin.PercentileInterval.Upper,
+                    100.0,
+                    subgroupIntervalBound.GetLeftBoundType(),
+                    subgroupIntervalBound.GetRightBoundType()
+                );
                 bins.Add((exposureInterval, percentileInterval));
             }
             var random = new McraRandomGenerator(seed);
@@ -293,18 +303,21 @@ namespace MCRA.Simulation.Calculators.EnvironmentalBurdenOfDiseaseCalculation {
             var result = new List<(ExposureInterval, PercentileInterval)>();
             for (int i = 0; i < exposureLevels.Count; i++) {
                 var percentileInterval = percentileIntervals[i];
-                var exposureInterval = new ExposureInterval() {
-                    Lower = i == 0 ? 0 : exposureLevels[i - 1],
-                    Upper = i == exposureLevels.Count - 1 ? double.NaN : exposureLevels[i],
-                    SubgroupIntervalBoundType = subgroupIntervalBoundType
-                };
+                var exposureInterval = new ExposureInterval(
+                    i == 0 ? 0 : exposureLevels[i - 1],
+                    i == exposureLevels.Count - 1 ? double.NaN : exposureLevels[i],
+                    subgroupIntervalBoundType.GetLeftBoundType(),
+                    subgroupIntervalBoundType.GetRightBoundType(),
+                    double.NaN
+                );
                 result.Add((exposureInterval, percentileInterval));
             }
             return result;
         }
 
         private List<PercentileInterval> getPercentileIntervalsFromBinBoundaries(
-            List<double> binBoundaries
+            List<double> binBoundaries,
+            SubgroupIntervalBoundType subgroupIntervalBoundType
         ) {
             if (binBoundaries.Any(r => r <= 0 || r >= 100)) {
                 var msg = "Incorrect bin boundaries specified for EBD calculations, all bin boundaries should be greater than 0 and less than 100.";
@@ -323,7 +336,12 @@ namespace MCRA.Simulation.Calculators.EnvironmentalBurdenOfDiseaseCalculation {
 
             var percentileIntervals = lowerBinBoudaries
                 .Zip(upperBinBoudaries)
-                .Select(r => new PercentileInterval(r.First, r.Second))
+                .Select(r => new PercentileInterval(
+                    r.First,
+                    r.Second,
+                    subgroupIntervalBoundType.GetLeftBoundType(),
+                    subgroupIntervalBoundType.GetRightBoundType()
+                 ))
                 .ToList();
             return percentileIntervals;
         }
@@ -339,15 +357,19 @@ namespace MCRA.Simulation.Calculators.EnvironmentalBurdenOfDiseaseCalculation {
             for (int i = 0; i < exposureLevels.Count; i++) {
                 var upper = exposureLevels[i];
                 var upperPercentile = !double.IsNaN(upper) ? percentages[i] : double.NaN;
-                var exposureInterval = new ExposureInterval() {
-                    Lower = lower,
-                    Upper = upper,
-                    SubgroupIntervalBoundType = subgroupIntervalBoundType
-                };
-                var percentileInterval = new PercentileInterval() {
-                    Lower = lowerPercentile,
-                    Upper = upperPercentile
-                };
+                var exposureInterval = new ExposureInterval(
+                    lower,
+                    upper,
+                    subgroupIntervalBoundType.GetLeftBoundType(),
+                    subgroupIntervalBoundType.GetRightBoundType(),
+                    double.NaN
+                );
+                var percentileInterval = new PercentileInterval(
+                    lowerPercentile,
+                    upperPercentile,
+                    subgroupIntervalBoundType.GetLeftBoundType(),
+                    subgroupIntervalBoundType.GetRightBoundType()
+                );
                 result.Add((exposureInterval, percentileInterval));
                 lower = upper;
                 lowerPercentile = upperPercentile;
@@ -371,11 +393,11 @@ namespace MCRA.Simulation.Calculators.EnvironmentalBurdenOfDiseaseCalculation {
                     !double.IsNaN(exposureInterval.Lower) ? exposureInterval.Lower : exposureInterval.Upper,
                 WithinBinExposureRepresentationMethod.BinUpperLimit =>
                     !double.IsNaN(exposureInterval.Upper) ? exposureInterval.Upper : exposureInterval.Lower,
-                WithinBinExposureRepresentationMethod.BinMidpoint => 
+                WithinBinExposureRepresentationMethod.BinMidpoint =>
                     exposureInterval.Midpoint,
                 WithinBinExposureRepresentationMethod.BinAverage =>
-                    double.IsNaN(exposureInterval.Average) 
-                        ? exposureInterval.Midpoint 
+                    double.IsNaN(exposureInterval.Average)
+                        ? exposureInterval.Midpoint
                         : exposureInterval.Average,
                 _ => throw new NotImplementedException()
             };

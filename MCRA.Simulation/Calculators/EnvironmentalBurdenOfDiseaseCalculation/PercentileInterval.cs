@@ -1,17 +1,8 @@
-﻿namespace MCRA.Simulation.Calculators.EnvironmentalBurdenOfDiseaseCalculation {
-    public struct PercentileInterval(double lower, double upper) {
-        public double Lower { get; set; } = lower;
-        public double Upper { get; set; } = upper;
+﻿using MCRA.Utils.Numerics.Intervals;
 
-        public readonly double Percentage => (double.IsNaN(Upper) ? 100 : Upper) - (double.IsNaN(Lower) ? 0 : Lower);
-
-        public override readonly string ToString() {
-            var res = Lower == 0 || double.IsNaN(Lower)
-                ? $"< {Upper:G3}"
-                : Upper == 100 || double.IsNaN(Upper)
-                    ? $">= {Lower:G3}"
-                    : $"{Lower:G3} - {Upper:G3}";
-            return res;
-        }
+namespace MCRA.Simulation.Calculators.EnvironmentalBurdenOfDiseaseCalculation {
+    public class PercentileInterval(double lower, double upper, BoundType leftBoundType, BoundType rightBoundType) : Interval(lower, upper, leftBoundType, rightBoundType) {
+        protected override bool PrintZeroLowerAsOpen => true;
+        public double Percentage => (HasNoUpper ? 100 : Upper) - (HasNoLower ? 0 : Lower);
     }
 }
