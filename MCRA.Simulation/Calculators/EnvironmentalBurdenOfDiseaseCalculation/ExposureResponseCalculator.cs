@@ -167,11 +167,11 @@ namespace MCRA.Simulation.Calculators.EnvironmentalBurdenOfDiseaseCalculation {
             var bins = getIntervals(exposureLevels, percentages, subgroupIntervalBound);
             var topBin = bins.Last();
             if (topBin.PercentileInterval.Upper != 100) {
-                var exposureInterval = new ExposureInterval(
-                    topBin.ExposureInterval.Upper,
-                    double.NaN,
-                    subgroupIntervalBound
-                );
+                var exposureInterval = new ExposureInterval() {
+                    Lower = topBin.ExposureInterval.Upper,
+                    Upper = double.NaN,
+                    SubgroupIntervalBoundType = subgroupIntervalBound
+                };
                 var percentileInterval = new PercentileInterval(topBin.PercentileInterval.Upper, 100.0);
                 bins.Add((exposureInterval, percentileInterval));
             }
@@ -207,9 +207,30 @@ namespace MCRA.Simulation.Calculators.EnvironmentalBurdenOfDiseaseCalculation {
             double unitAlignmentFactor,
             bool useErfBins
         ) {
-            return useErfBins
+            var bins = useErfBins
                 ? computeBinsFromErf(exposureResponseFunctionModel, exposures, unitAlignmentFactor)
                 : calculateExposureBinsFromPercentiles(exposureResponseFunctionModel, exposures, defaultPercentileIntervals);
+
+            if (_withinBinExposureRepresentationMethod == WithinBinExposureRepresentationMethod.BinAverage) {
+                var substance = exposureResponseFunctionModel.Substance;
+                var allExposures = exposures
+                    .Select(c => c.GetSubstanceExposure(substance))
+                    .ToList();
+
+                bins = bins
+                    .Select(bin => {
+                        var exposureInterval = bin.Item1;
+                        exposureInterval.Average = allExposures
+                            .Where(r => exposureInterval.IsWithinInterval(r))
+                            .DefaultIfEmpty(double.NaN)
+                            .Average();
+                        return (exposureInterval, bin.Item2);
+                    }
+                )
+                .ToList();
+            }
+
+            return bins;
         }
 
         private List<(ExposureInterval, PercentileInterval)> computeBinsFromErf(
@@ -350,7 +371,12 @@ namespace MCRA.Simulation.Calculators.EnvironmentalBurdenOfDiseaseCalculation {
                     !double.IsNaN(exposureInterval.Lower) ? exposureInterval.Lower : exposureInterval.Upper,
                 WithinBinExposureRepresentationMethod.BinUpperLimit =>
                     !double.IsNaN(exposureInterval.Upper) ? exposureInterval.Upper : exposureInterval.Lower,
-                WithinBinExposureRepresentationMethod.BinMidpoint => exposureInterval.Midpoint,
+                WithinBinExposureRepresentationMethod.BinMidpoint => 
+                    exposureInterval.Midpoint,
+                WithinBinExposureRepresentationMethod.BinAverage =>
+                    double.IsNaN(exposureInterval.Average) 
+                        ? exposureInterval.Midpoint 
+                        : exposureInterval.Average,
                 _ => throw new NotImplementedException()
             };
             var response = exposureResponseFunctionModel

@@ -47,11 +47,13 @@ namespace MCRA.Simulation.OutputGeneration {
         private static EnvironmentalBurdenOfDiseaseSummaryRecord getEbdSummaryRecord(
             EnvironmentalBurdenOfDiseaseResultRecord ebdResultRecord
         ) {
-            var totalAttributableBod = ebdResultRecord.EnvironmentalBurdenOfDiseaseResultBinRecords
+            var attributingBinRecords = ebdResultRecord.EnvironmentalBurdenOfDiseaseResultBinRecords
+                .Where(bin => bin.AttributableBod > 0);
+            var totalAttributableBod = attributingBinRecords
                 .Sum(bin => bin.AttributableBod);
-            var totalPopulationAttributableFraction = ebdResultRecord.EnvironmentalBurdenOfDiseaseResultBinRecords
+            var totalPopulationAttributableFraction = attributingBinRecords
                 .Sum(bin => bin.AttributableFraction * bin.ExposurePercentileBin.Percentage) / 100;
-            var totalPopulationShift = ebdResultRecord.EnvironmentalBurdenOfDiseaseResultBinRecords
+            var totalPopulationShift = attributingBinRecords
                 .Sum(bin => bin.PercentileSpecificShift * bin.ExposurePercentileBin.Percentage) / 100;
             var population = ebdResultRecord.Population;
             return new EnvironmentalBurdenOfDiseaseSummaryRecord {

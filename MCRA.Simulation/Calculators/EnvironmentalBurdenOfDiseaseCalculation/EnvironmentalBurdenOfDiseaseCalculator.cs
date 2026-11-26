@@ -84,6 +84,7 @@ namespace MCRA.Simulation.Calculators.EnvironmentalBurdenOfDiseaseCalculation {
                 _ => 1E5,
             };
             var meanRelativeRisk = exposureResponseResult.ExposureResponseResultRecords
+                .Where(r => !double.IsNaN(r.PercentileSpecificRisk))
                 .Sum(r => r.PercentileSpecificRisk * r.PercentileInterval.Percentage / 100);
             var environmentalBurdenOfDiseaseResultBinRecords = exposureResponseResult.ExposureResponseResultRecords
                 .Select(r => computeBinResults(
@@ -97,15 +98,14 @@ namespace MCRA.Simulation.Calculators.EnvironmentalBurdenOfDiseaseCalculation {
                 ))
                 .ToList();
             var population = bodIndicatorModel.Population;
-            var sum = environmentalBurdenOfDiseaseResultBinRecords.Sum(c => c.AttributableBod);
+            var sum = environmentalBurdenOfDiseaseResultBinRecords
+                .Where(r => r.AttributableBod > 0)
+                .Sum(r => r.AttributableBod);
             var cumulative = 0d;
-            var sumExposed = environmentalBurdenOfDiseaseResultBinRecords
-                .Where(r => r.ExposurePercentileBin.Percentage > 0)
-                .Sum(r => r.AttributableBod / population.Size / r.ExposurePercentileBin.Percentage * 100);
-            var cumulativeExposed = 0d;
             foreach (var record in environmentalBurdenOfDiseaseResultBinRecords) {
-                cumulative += record.AttributableBod;
-                cumulativeExposed += record.AttributableBod / population.Size / record.ExposurePercentileBin.Percentage * 100;
+                if (record.AttributableBod > 0) {
+                    cumulative += record.AttributableBod;
+                }
                 record.CumulativeAttributableBod = cumulative / sum * 100;
             }
             var result = new EnvironmentalBurdenOfDiseaseResultRecord {

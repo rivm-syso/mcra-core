@@ -8,7 +8,7 @@ namespace MCRA.Simulation.Calculators.ExposureResponseFunctions {
 
     public class ExposureResponseModel : IExposureResponseModel {
 
-        public ExposureResponseModel() {}
+        public ExposureResponseModel() { }
 
         /// <summary>
         /// Exposure response function definition.
@@ -66,6 +66,9 @@ namespace MCRA.Simulation.Calculators.ExposureResponseFunctions {
         /// Evaluates the ERF model for exposure x.
         /// </summary>
         public double Compute(double exposure, bool useErfBins) {
+            if (double.IsNaN(exposure)) {
+                return double.NaN;
+            }
             var counterFactualValue = CounterFactualValueModel.GetCounterFactualValue();
             if (exposure < counterFactualValue) {
                 return EffectMetric == EffectMetric.NegativeShift
@@ -76,7 +79,7 @@ namespace MCRA.Simulation.Calculators.ExposureResponseFunctions {
                     .OrderBy(r => r.Upper ?? double.PositiveInfinity)
                     .ToList();
                 var i = 0;
-                while (i < erfSubGroups.Count && 
+                while (i < erfSubGroups.Count &&
                     (
                         (SubgroupIntervalBound == SubgroupIntervalBoundType.LeftInclusive && erfSubGroups[i].Upper <= exposure) ||
                         (SubgroupIntervalBound == SubgroupIntervalBoundType.RightInclusive && erfSubGroups[i].Upper < exposure)

@@ -31,5 +31,13 @@
         Midpoint of the bin.
       </Description>
     </Unit>
+    <Unit>
+      <Id>BinAverage</Id>
+      <Name>Bin average</Name>
+      <ShortName>Bin average</ShortName>
+      <Description>
+        Average of the exposures in the bin.
+      </Description>
+    </Unit>
   </Units>
 </UnitDefinition>
