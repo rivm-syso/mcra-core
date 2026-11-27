@@ -15,7 +15,7 @@ namespace MCRA.Simulation.Calculators.TargetExposuresCalculation.TargetExposures
             ExposureUnitTriple exposureUnit,
             ICollection<TargetUnit> targetUnits,
             IRandom generator,
-            ProgressState progressState
+            CompositeProgressState progressState
         );
 
         ICollection<AggregateIndividualExposure> ComputeChronic(
@@ -25,7 +25,7 @@ namespace MCRA.Simulation.Calculators.TargetExposuresCalculation.TargetExposures
             ExposureUnitTriple exposureUnit,
             ICollection<TargetUnit> targetUnits,
             IRandom generator,
-            ProgressState progressState
+            CompositeProgressState progressState
         );
     }
 }

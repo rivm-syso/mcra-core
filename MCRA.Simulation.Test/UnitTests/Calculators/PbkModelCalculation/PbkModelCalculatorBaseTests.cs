@@ -4,6 +4,7 @@ using MCRA.General.PbkModelDefinitions.PbkModelSpecifications.DeSolve;
 using MCRA.Simulation.Calculators.ExternalExposureCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation;
 using MCRA.Simulation.Objects;
+using MCRA.Utils.ProgressReporting;
 using MCRA.Utils.Statistics;
 
 namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation {
@@ -28,7 +29,8 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation {
             ExposureUnitTriple exposureUnit,
             ICollection<ExposureRoute> routes,
             ICollection<TargetUnit> targetUnits,
-            IRandom generator) {
+            IRandom generator,
+            ProgressState progressState) {
             throw new NotImplementedException();
         }
 

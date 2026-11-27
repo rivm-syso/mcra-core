@@ -5,6 +5,7 @@ using MCRA.Simulation.Calculators.ExternalExposureCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation.ExposureEventsGeneration;
 using MCRA.Simulation.Objects;
 using MCRA.Utils.ExtensionMethods;
+using MCRA.Utils.ProgressReporting;
 using MCRA.Utils.Sbml.BatchSimulation;
 using MCRA.Utils.Sbml.Simulation;
 using MCRA.Utils.Statistics;
@@ -23,7 +24,8 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation.SbmlModelCalculation {
             ExposureUnitTriple exposureUnit,
             ICollection<ExposureRoute> routes,
             ICollection<TargetUnit> targetUnits,
-            IRandom generator
+            IRandom generator,
+            ProgressState progressState = null
         ) {
             // Get time resolution
             var timeUnitMultiplier = TimeUnit.Days.GetTimeUnitMultiplier(PbkModelSpecification.Resolution);
@@ -61,6 +63,7 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation.SbmlModelCalculation {
                     ),
                 absorptionFactors
             );
+
 
             // Get model output mappings for selected targets
             var outputMappings = getTargetOutputMappings(targetUnits);
@@ -136,6 +139,7 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation.SbmlModelCalculation {
                     filename: PbkModelSpecification.FileName,
                     jobs: simulationInputs,
                     proxyType: Simulation.RoadRunnerOptions.ProxyType,
+                    progressState: progressState,
                     maxParallelWorkers: Simulation.RoadRunnerOptions.GetEffectiveWorkerCount(),
                     showConsoleWindow: Simulation.RoadRunnerOptions.ShowConsoleWindow,
                     extensiveConsoleLogging: Simulation.RoadRunnerOptions.ExtensiveConsoleLogging,

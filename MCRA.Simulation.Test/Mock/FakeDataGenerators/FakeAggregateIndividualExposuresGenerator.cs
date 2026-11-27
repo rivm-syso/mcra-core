@@ -108,7 +108,7 @@ namespace MCRA.Simulation.Test.Mock.FakeDataGenerators {
                     exposureUnit,
                     [targetUnit],
                     random,
-                    new ProgressState()
+                    new CompositeProgressState()
                 );
 
             return [.. result];

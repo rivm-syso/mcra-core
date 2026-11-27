@@ -1,4 +1,5 @@
-﻿using MCRA.Utils.Sbml.BatchSimulation;
+﻿using MCRA.Utils.ProgressReporting;
+using MCRA.Utils.Sbml.BatchSimulation;
 using MCRA.Utils.Sbml.Simulation;
 using MCRA.Utils.Statistics;
 
@@ -44,15 +45,24 @@ namespace MCRA.Utils.Test.UnitTests.Sbml.BatchSimulation {
             }
 
             // Act
+            var progress = new ProgressState();
+            var reportedProgress = new HashSet<double>();
+            progress.ProgressStateChanged += (_, _) => {
+                reportedProgress.Add(progress.Progress);
+            };
             var runner = new SbmlBatchSimulationRunner();
             var results = runner.Compute(
                 filename,
                 jobs,
-                RoadRunnerWorkerProxyType.InProcess
+                RoadRunnerWorkerProxyType.InProcess,
+                progress,
+                maxParallelWorkers: 1
             );
 
             // Assert
             Assert.HasCount(jobs.Count, results);
+            Assert.AreEqual(100D, progress.Progress);
+            CollectionAssert.AreEqual(new[] { 0D, 100D / 3, 200D / 3, 100D }, reportedProgress.ToArray());
             var resultsDict = results.ToDictionary(r => r.JobId);
             foreach (var job in jobs) {
                 var result = resultsDict[job.JobId];

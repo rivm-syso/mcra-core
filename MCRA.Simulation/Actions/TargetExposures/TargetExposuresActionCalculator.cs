@@ -1,5 +1,4 @@
-﻿using MCRA.Data.Compiled.Objects;
-using MCRA.Data.Management;
+﻿using MCRA.Data.Management;
 using MCRA.Data.Management.RawDataWriters;
 using MCRA.General;
 using MCRA.General.Action.ActionSettingsManagement;
@@ -112,15 +111,17 @@ namespace MCRA.Simulation.Actions.TargetExposures {
         }
 
         protected override TargetExposuresActionResult run(ActionData data, CompositeProgressState progressReport) {
-            var localProgress = progressReport.NewProgressState(100);
+            var localProgress = progressReport.NewProgressState(5);
+            localProgress.Update("Calculating internal exposures");
 
             // Compute results
             var result = compute(
                 data,
-                new CompositeProgressState(progressReport.CancellationToken)
+                progressReport.NewCompositeState(95)
             );
 
             // TODO, MCR analysis on target (internal) concentrations needs to be implemented
+            localProgress.Update("Calculating exposure drivers", 80);
             var substances = data.ActiveSubstances;
             if (ModuleConfig.McrAnalysis
                 && substances.Count > 1
@@ -141,7 +142,7 @@ namespace MCRA.Simulation.Actions.TargetExposures {
                     );
                 result.DriverSubstances = DriverSubstanceCalculator.CalculateExposureDrivers(result.ExposureMatrix);
             }
-            localProgress.Update(100);
+            localProgress.MarkCompleted();
             return result;
         }
 
@@ -311,9 +312,12 @@ namespace MCRA.Simulation.Actions.TargetExposures {
             ActionData data,
             CompositeProgressState progressReport
         ) {
-            var result = new TargetExposuresActionResult();
-            var localProgress = progressReport.NewProgressState(20);
+            var localProgress = progressReport.NewProgressState(10);
+            var targetExposuresProgress = progressReport.NewCompositeState(90);
 
+            var result = new TargetExposuresActionResult();
+
+            localProgress.Update("Computing internal exposures", 0);
             ExposureUnitTriple externalExposureUnit;
             ICollection<IIndividualDay> referenceIndividualDays;
             switch (ModuleConfig.IndividualReferenceSet) {
@@ -623,15 +627,15 @@ namespace MCRA.Simulation.Actions.TargetExposures {
             var kineticModelCalculators = kineticConversionCalculatorFactory
                 .CreateHumanKineticModels(data.ActiveSubstances, pbkSimulationSettings);
 
-            localProgress.Update("Computing internal exposures", 20);
-
             // Create internal concentrations calculator
             var kineticConversionCalculatorProvider = new KineticConversionCalculatorProvider(kineticModelCalculators);
             var targetExposuresCalculator = new InternalTargetExposuresCalculator(kineticConversionCalculatorProvider);
             var seedKineticModelParameterSampling = RandomUtils.CreateSeed(ModuleConfig.RandomSeed, (int)RandomSource.BME_DrawKineticModelParameters);
             var kineticConversionRandomGenerator = new McraRandomGenerator(seedKineticModelParameterSampling);
+
             if (ModuleConfig.ExposureType == ExposureType.Acute) {
                 // Compute target exposures
+                localProgress.Update("Computing target exposures", 10);
                 var aggregateIndividualDayExposures = targetExposuresCalculator
                     .ComputeAcute(
                         combinedExternalIndividualDayExposures,
@@ -640,12 +644,13 @@ namespace MCRA.Simulation.Actions.TargetExposures {
                         externalExposureUnit,
                         [targetUnit],
                         kineticConversionRandomGenerator,
-                        progressReport.NewProgressState(80)
+                        targetExposuresProgress
                     );
 
                 result.AggregateIndividualDayExposures = aggregateIndividualDayExposures;
 
                 // Compute kinetic conversion factors
+                localProgress.Update("Computing kinetic conversion factors", 80);
                 kineticConversionRandomGenerator.Reset();
                 var kineticConversionFactorCalculator = new KineticConversionFactorsCalculator(kineticConversionCalculatorProvider);
                 var kineticConversionFactors = kineticConversionFactorCalculator
@@ -660,6 +665,7 @@ namespace MCRA.Simulation.Actions.TargetExposures {
                 result.KineticConversionFactors = kineticConversionFactors;
             } else {
                 // Compute target exposures
+                localProgress.Update("Computing target exposures", 10);
                 var aggregateIndividualExposures = targetExposuresCalculator
                     .ComputeChronic(
                         externalIndividualExposures,
@@ -668,12 +674,13 @@ namespace MCRA.Simulation.Actions.TargetExposures {
                         externalExposureUnit,
                         [targetUnit],
                         kineticConversionRandomGenerator,
-                        progressReport.NewProgressState(80)
+                        targetExposuresProgress
                     );
 
                 result.AggregateIndividualExposures = aggregateIndividualExposures;
 
                 // Compute kinetic conversion factors
+                localProgress.Update("Computing kinetic conversion factors", 80);
                 kineticConversionRandomGenerator.Reset();
                 var kineticConversionFactorCalculator = new KineticConversionFactorsCalculator(kineticConversionCalculatorProvider);
                 var kineticConversionFactors = kineticConversionFactorCalculator

@@ -16,11 +16,17 @@ namespace MCRA.Utils.Sbml.BatchSimulation.InProcess {
             _runner.LoadModelFromFile(filename);
         }
 
-        public async Task<List<SbmlSimulationJobResult>> RunAsync(List<SbmlSimulationJob> jobs) {
-            await _gate.WaitAsync().ConfigureAwait(false);
+        public async Task<List<SbmlSimulationJobResult>> RunAsync(
+            List<SbmlSimulationJob> jobs, 
+            CancellationToken cancellationToken,
+            Action<int> jobCompleted = null
+        ) {
+            await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try {
                 var results = new List<SbmlSimulationJobResult>(jobs.Count);
-                foreach (var job in jobs) {
+                for (var jobIndex = 0; jobIndex < jobs.Count; jobIndex++) {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var job = jobs[jobIndex];
                     var output = _runner.Run(
                         job.Events,
                         job.Parameters,
@@ -35,6 +41,8 @@ namespace MCRA.Utils.Sbml.BatchSimulation.InProcess {
                             Result = output
                         }
                     );
+                    cancellationToken.ThrowIfCancellationRequested();
+                    jobCompleted?.Invoke(jobIndex);
                 }
                 return results;
             } finally {

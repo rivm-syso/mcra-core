@@ -65,7 +65,7 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.SbmlMod
             modelDefinition.TryGetParameter(PbkModelParameterType.BodySurfaceArea, out var bsaParam);
             Assert.AreEqual("BSA", bsaParam.Id);
         }
-
+       
         [TestMethod]
         [DataRow(ExposureRoute.Oral)]
         [DataRow(ExposureRoute.Dermal)]
@@ -266,8 +266,8 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.SbmlMod
                 routes,
                 ExposureUnitTriple.FromExternalExposureUnit(ExternalExposureUnit.mgPerKgBWPerDay),
                 [targetUnit],
-                new ProgressState(),
-                random
+                random,
+                new ProgressState()
             );
             sw.Stop();
             Trace.WriteLine(message: $"Elapsed: {sw.Elapsed}");

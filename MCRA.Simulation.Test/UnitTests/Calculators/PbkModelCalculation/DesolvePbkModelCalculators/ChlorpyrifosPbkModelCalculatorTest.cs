@@ -105,8 +105,8 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.Desolve
                 routes,
                 getDefaultExternalTarget().ExposureUnit,
                 [targetUnit],
-                new ProgressState(),
-                random
+                random,
+                new ProgressState()
             );
 
             Assert.HasCount(4, internalExposures);
@@ -164,8 +164,8 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.Desolve
                 [.. paths.Select(p => p.Route)],
                 ExposureUnitTriple.FromDoseUnit(DoseUnit.mgPerKg),
                 [targetUnit],
-                new ProgressState(),
-                random
+                random,
+                new ProgressState()
             );
 
             var substanceTargetExposurePattern = internalExposures

@@ -123,7 +123,7 @@ namespace MCRA.Simulation.Test.Mock.FakeDataGenerators {
                     externalExposuresUnit,
                     [targetUnit],
                     random,
-                    new ProgressState()
+                    new CompositeProgressState()
                 );
 
             return targetIndividualDayExposures.ToList();

@@ -70,6 +70,20 @@ internal static class Program {
 
             SbmlModelRunner runner = null;
             var gate = new SemaphoreSlim(1, 1);
+            using var batchCancellation = new BatchCancellationTokenSource();
+            app.MapPost("/cancel", (SbmlSimulationCancellationDto cancellation) => {
+                if (cancellation == null || cancellation.BatchId <= 0) {
+                    return Results.Json(new WorkerResponseDto {
+                        Type = "error",
+                        ProtocolVersion = 1,
+                        Error = "Expected a cancellation request with a positive batch ID."
+                    }, JsonOptions, statusCode: 400);
+                }
+                // Remember cancellation can arrive even before /simulate
+                batchCancellation.Cancel(cancellation.BatchId);
+                return Results.Json(new WorkerResponseDto { Type = "cancelled", ProtocolVersion = 1 }, JsonOptions);
+            });
+
             app.MapPost("/initialize", (SbmlSimulationInitializationDto init) => {
                 try {
                     bool interactive = config.GetValue<bool>("InteractiveMode");
@@ -101,11 +115,8 @@ internal static class Program {
                 }
             });
 
-            app.MapPost("/simulate", async (SbmlSimulationBatchJobDto batch) => {
+            app.MapPost("/simulate", async (SbmlSimulationBatchJobDto batch, HttpContext context) => {
                 await gate.WaitAsync().ConfigureAwait(false);
-                if (extensiveConsoleLogging) {
-                    Console.Error.WriteLine($"Worker process {Environment.ProcessId} running batch of {batch.Jobs.Count} simulation(s)");
-                }
                 try {
                     if (runner == null) {
                         throw new InvalidOperationException("Worker has not been initialized.");
@@ -113,9 +124,26 @@ internal static class Program {
                     if (batch == null || batch.Type != "simulate") {
                         throw new InvalidDataException("Expected simulate request.");
                     }
+                    if (batch.BatchId <= 0) {
+                        throw new InvalidDataException("Expected a simulate request with a positive batch ID.");
+                    }
+                    var cancellationToken = batchCancellation.StartBatch(batch.BatchId);
+                    if (extensiveConsoleLogging) {
+                        Console.Error.WriteLine($"Worker process {Environment.ProcessId} running batch of {batch.Jobs.Count} simulation(s)");
+                    }
 
                     var results = new List<WorkerJobResultDto>(batch.Jobs.Count);
                     for (int jobIndex = 0; jobIndex < batch.Jobs.Count; jobIndex++) {
+                        if (cancellationToken.IsCancellationRequested) {
+                            if (extensiveConsoleLogging) {
+                                Console.Error.WriteLine($"Worker process {Environment.ProcessId} has been cancelled " +
+                                    $"for batch {batch.BatchId} before job {jobIndex + 1} of {batch.Jobs.Count}");
+                            }
+                            return await respond(new WorkerResponseDto {
+                                Type = "cancelled",
+                                ProtocolVersion = 1
+                            }, JsonOptions, context).ConfigureAwait(false);
+                        }
                         var job = batch.Jobs[jobIndex];
                         if (extensiveConsoleLogging) {
                             Console.WriteLine($"Worker process {Environment.ProcessId} running simulation: {job.JobId}");
@@ -156,25 +184,40 @@ internal static class Program {
                             };
                             results.Add(res);
                         }
+                        if (batch.StreamProgress && results[^1].Error == null) {
+                            await respond(new WorkerResponseDto {
+                                Type = "progress",
+                                ProtocolVersion = 1,
+                                BatchId = batch.BatchId,
+                                JobIndex = jobIndex,
+                                JobId = job.JobId
+                            }, JsonOptions, context).ConfigureAwait(false);
+                        }
                     }
 
+                    if (cancellationToken.IsCancellationRequested) {
+                        return await respond(new WorkerResponseDto {
+                            Type = "cancelled",
+                            ProtocolVersion = 1
+                        }, JsonOptions, context).ConfigureAwait(false);
+                    }
                     var type = results.Any(r => r.Error != null) ? "error" : "result";
                     var statusCode = type == "error" ? 500 : 200;
                     var msg = results.FirstOrDefault(r => r.Error != null)?.Error;
                     var jobId = results.FirstOrDefault(r => r.Error != null)?.JobId;
-                    return Results.Json(new WorkerResponseDto {
+                    return await respond(new WorkerResponseDto {
                         Type = type,
                         ProtocolVersion = 1,
                         JobId = jobId,
                         Error = msg,
                         Results = results
-                    }, JsonOptions, statusCode: statusCode);
+                    }, JsonOptions, context, statusCode).ConfigureAwait(false);
                 } catch (Exception ex) {
-                    return Results.Json(new WorkerResponseDto {
+                    return await respond(new WorkerResponseDto {
                         Type = "error",
                         ProtocolVersion = 1,
                         Error = ex.Message,
-                    }, JsonOptions, statusCode: 500);
+                    }, JsonOptions, context, 500).ConfigureAwait(false);
                 } finally {
                     gate.Release();
                 }
@@ -192,6 +235,23 @@ internal static class Program {
             Console.Error.WriteLine(ex.StackTrace);
             throw;
         }
+    }
+
+    private static async Task<IResult> respond(
+        WorkerResponseDto response, 
+        JsonSerializerOptions JsonOptions, 
+        HttpContext context, 
+        int statusCode = 200
+    ) {
+        // Each JSON object occupies one line. Once streaming starts, the final
+        // envelope's Type/Error carries any simulation failure.
+        if (!context.Response.HasStarted) {
+            context.Response.ContentType = "application/x-ndjson";
+            context.Response.StatusCode = statusCode;
+        }
+        await context.Response.WriteAsync(JsonSerializer.Serialize(response, JsonOptions) + "\n").ConfigureAwait(false);
+        await context.Response.Body.FlushAsync().ConfigureAwait(false);
+        return Results.Empty;
     }
 
     /// <summary>

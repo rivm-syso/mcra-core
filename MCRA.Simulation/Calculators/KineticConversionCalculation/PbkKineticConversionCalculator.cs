@@ -50,8 +50,8 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
             ICollection<ExposureRoute> routes,
             ExposureUnitTriple exposureUnit,
             ICollection<TargetUnit> targetUnits,
-            ProgressState progressState,
-            IRandom generator
+            IRandom generator,
+            ProgressState progressState
         ) {
             var externalIndividualExposures = individualDayExposures
                 .Select(r => (r.SimulatedIndividual, new List<IExternalIndividualDayExposure>() { r }))
@@ -95,8 +95,8 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
             ICollection<ExposureRoute> routes,
             ExposureUnitTriple exposureUnit,
             ICollection<TargetUnit> targetUnits,
-            ProgressState progressState,
-            IRandom generator
+            IRandom generator,
+            ProgressState progressState
         ) {
             var externalIndividualExposures = individualExposures
                 .Select(r => (r.SimulatedIndividual, r.ExternalIndividualDayExposures))
@@ -151,8 +151,7 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
                 exposureUnit,
                 [route],
                 [targetUnit],
-                generator,
-                new ProgressState()
+                generator
             );
             var timeSeriesExposureCharacterisationCalculator = TimeSeriesExposureCharacterisationCalculatorFactory
                 .Create(exposureType, _simulationSettings);
@@ -256,7 +255,7 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
             ExposureUnitTriple exposureUnit,
             TargetUnit internalTargetUnit,
             ExposureType exposureType,
-            IRandom generator = null
+            IRandom generator
         ) {
             var externalExposure = ExternalIndividualDayExposure
                 .FromSingleDose(

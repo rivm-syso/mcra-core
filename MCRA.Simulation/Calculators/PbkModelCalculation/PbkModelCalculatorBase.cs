@@ -75,16 +75,14 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation {
             IRandom generator,
             ProgressState progressState
         ) {
-            progressState?.Update("Starting PBK model simulation");
             var result = calculate(
                 externalIndividualExposures,
                 externalExposureUnit,
                 routes,
                 targetUnits,
-                generator
-            );
+                generator,
+                progressState);
 
-            progressState?.Update("PBK model simulation finished", 100);
             return result;
         }
 
@@ -96,7 +94,8 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation {
             ExposureUnitTriple exposureUnit,
             ICollection<ExposureRoute> routes,
             ICollection<TargetUnit> targetUnits,
-            IRandom generator
+            IRandom generator,
+            ProgressState progressState
         );
 
         /// <summary>

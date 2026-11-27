@@ -30,18 +30,25 @@ namespace MCRA.Utils.Sbml.BatchSimulation.OutOfProcess {
             _restartAttempts = restartAttempts;
         }
 
-        public async Task<List<SbmlSimulationJobResult>> RunAsync(List<SbmlSimulationJob> jobs) {
+        public async Task<List<SbmlSimulationJobResult>> RunAsync(
+            List<SbmlSimulationJob> jobs, 
+            CancellationToken cancellationToken,
+            Action<int> jobCompleted = null
+        ) {
+            cancellationToken.ThrowIfCancellationRequested();
             var batch = createBatchJobDto(jobs);
-            var jobResults = await runWithRestartsAsync(batch).ConfigureAwait(false);
+            var jobResults = await runWithRestartsAsync(batch, cancellationToken, jobCompleted).ConfigureAwait(false);
             var resultsByJobId = jobResults.ToDictionary(r => r.JobId);
 
             var results = new List<SbmlSimulationJobResult>(jobs.Count);
             foreach (var job in jobs) {
+                cancellationToken.ThrowIfCancellationRequested();
                 if (!resultsByJobId.TryGetValue(job.JobId, out var jobResult)) {
                     throw new InvalidDataException($"RoadRunner worker response did not include a result for job '{job.JobId}'.");
                 }
                 if (jobResult.Error != null) {
                     var exception = new InvalidOperationException($"RoadRunner worker failed job {job.JobId}: {jobResult.Error}");
+                    cancellationToken.ThrowIfCancellationRequested();
                     replaceFailedWorker();
                     throw exception;
                 }
@@ -58,16 +65,29 @@ namespace MCRA.Utils.Sbml.BatchSimulation.OutOfProcess {
             return results;
         }
 
-        private async Task<List<WorkerJobResultDto>> runWithRestartsAsync(SbmlSimulationBatchJobDto batch) {
+        private async Task<List<WorkerJobResultDto>> runWithRestartsAsync(
+            SbmlSimulationBatchJobDto batch,
+            CancellationToken cancellationToken,
+            Action<int> jobCompleted
+        ) {
             for (var restart = 0; ; restart++) {
+                cancellationToken.ThrowIfCancellationRequested();
                 try {
-                    return await _client.RunAsync(batch, _init).ConfigureAwait(false);
+                    return await _client.RunAsync(batch, _init, cancellationToken, jobCompleted).ConfigureAwait(false);
+                } catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) {
+                    // User cancellation is not a worker failure: keep the worker for reuse.
+                    throw;
+                } catch (Exception) when (cancellationToken.IsCancellationRequested) {
+                    // Cancellation can coincide with a transport error or worker exit.
+                    // Do not restart or retry a batch the caller no longer wants to run.
+                    throw new OperationCanceledException(cancellationToken);
                 } catch when (!_client.IsAlive) {
                     // The worker process has died because of a severe crash, which was not caught as a
                     // regular .NET exception or the process has just been killed. There is no exception information.
                     if (restart >= _restartAttempts) {
                         throw;
                     }
+                    cancellationToken.ThrowIfCancellationRequested();
                     Console.WriteLine($"RoadRunner worker with processId {_client.ProcessId} has died for batch of {batch.Jobs.Count} job(s): \nRestart roadrunner worker (attempt {restart + 1} of {_restartAttempts})");
                     var failedClient = _client;
                     _client = _restartWorker(_client);
@@ -79,6 +99,7 @@ namespace MCRA.Utils.Sbml.BatchSimulation.OutOfProcess {
                     if (restart >= _restartAttempts) {
                         throw;
                     }
+                    cancellationToken.ThrowIfCancellationRequested();
                     Console.WriteLine($"RoadRunner worker failed batch of {batch.Jobs.Count} job(s): {ex.Message}\nRestart roadrunner worker (attempt {restart + 1} of {_restartAttempts})");
                     var failedClient = _client;
                     _client = _restartWorker(_client);

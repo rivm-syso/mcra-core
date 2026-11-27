@@ -61,7 +61,7 @@ namespace MCRA.Simulation.Test.UnitTests.OutputGeneration.ActionSummaries.Target
                     exposureUnit,
                     [targetUnit],
                     random,
-                    new ProgressState()
+                    new CompositeProgressState()
                 );
             var section = new PbkModelTimeCourseSection();
             section.Summarize(
@@ -124,7 +124,7 @@ namespace MCRA.Simulation.Test.UnitTests.OutputGeneration.ActionSummaries.Target
                     externalExposuresUnit,
                     [targetUnit],
                     random,
-                    new ProgressState()
+                    new CompositeProgressState()
                 );
             var drillDownRecords = targetExposures
                 .OrderByDescending(r => r.GetSubstanceExposure(targetUnit.Target, substance))
@@ -205,7 +205,7 @@ namespace MCRA.Simulation.Test.UnitTests.OutputGeneration.ActionSummaries.Target
                     exposureUnit,
                     [targetUnit],
                     random,
-                    new ProgressState()
+                    new CompositeProgressState()
                 );
 
             var section = new PbkModelTimeCourseSection();
@@ -284,7 +284,7 @@ namespace MCRA.Simulation.Test.UnitTests.OutputGeneration.ActionSummaries.Target
                     exposureUnit,
                     [targetUnit],
                     random,
-                    new ProgressState()
+                    new CompositeProgressState()
                 );
 
             var drillDownRecords = targetExposures

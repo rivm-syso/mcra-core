@@ -41,8 +41,8 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.KineticConversionCalculatio
                     routes,
                     externalExposuresUnit,
                     [targetUnit],
-                    new ProgressState(),
-                    random
+                    random,
+                    new ProgressState()
                 );
             Assert.HasCount(result.Count, individualDays);
         }

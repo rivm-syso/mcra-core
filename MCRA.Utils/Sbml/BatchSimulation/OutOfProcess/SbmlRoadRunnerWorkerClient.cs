@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics;
 using System.Globalization;
 using System.Net.Http.Json;
+using System.Runtime.ExceptionServices;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -14,7 +15,7 @@ namespace MCRA.Utils.Sbml.BatchSimulation.OutOfProcess {
     /// users), so it re-initializes the worker with the requested model whenever it differs from the
     /// model that is currently loaded in the worker process.
     /// </summary>
-    internal sealed class SbmlRoadRunnerWorkerClient : IDisposable {
+    public sealed class SbmlRoadRunnerWorkerClient : IDisposable {
 
         /// <summary>
         /// This port is part of the safe range of user registered ports (1024 - 49151) and outside
@@ -36,6 +37,7 @@ namespace MCRA.Utils.Sbml.BatchSimulation.OutOfProcess {
         private readonly Lock _diagnosticsLock = new();
         private readonly SemaphoreSlim _gate = new(1, 1);
         private string _currentModelSignature;
+        private long _nextBatchId;
 
         public SbmlRoadRunnerWorkerClient(
             bool showConsoleWindow,
@@ -79,7 +81,7 @@ namespace MCRA.Utils.Sbml.BatchSimulation.OutOfProcess {
                 _process.BeginErrorReadLine();
             }
             _endpoint = $"http://localhost:{port}";
-            _httpClient = new HttpClient { BaseAddress = new Uri(_endpoint), Timeout = TimeSpan.FromMinutes(30) };
+            _httpClient = new HttpClient { BaseAddress = new Uri(_endpoint), Timeout = TimeSpan.FromMinutes(60) };
         }
 
         public event Action<SbmlRoadRunnerWorkerClient> Exited;
@@ -101,9 +103,11 @@ namespace MCRA.Utils.Sbml.BatchSimulation.OutOfProcess {
         /// </summary>
         public async Task<List<WorkerJobResultDto>> RunAsync(
             SbmlSimulationBatchJobDto batch,
-            SbmlSimulationInitializationDto init
+            SbmlSimulationInitializationDto init,
+            CancellationToken cancellationToken,
+            Action<int> jobCompleted = null
         ) {
-            await _gate.WaitAsync().ConfigureAwait(false);
+            await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
             try {
                 if (_process.HasExited) {
                     throw new InvalidOperationException($"RoadRunner worker exited ({_process.ExitCode}).{getDiagnostics()}");
@@ -118,13 +122,102 @@ namespace MCRA.Utils.Sbml.BatchSimulation.OutOfProcess {
                     _currentModelSignature = signature;
                 }
 
-                var response = await sendRequest<WorkerResponseDto>("simulate", batch).ConfigureAwait(false);
-                if (response.Type != "result") {
-                    throw new InvalidOperationException($"RoadRunner worker failed batch of {batch.Jobs.Count} job(s): {formatError(response.Error)}");
+                cancellationToken.ThrowIfCancellationRequested();
+                batch.BatchId = ++_nextBatchId;
+                batch.StreamProgress = jobCompleted != null;
+                var cancellationRequest = Task.CompletedTask;
+                var registration = cancellationToken.Register(() => cancellationRequest = OnCancellationRequested(batch.BatchId));
+                try {
+                    var response = await sendSimulationRequest(batch, jobCompleted, cancellationToken).ConfigureAwait(false);
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (response.Type == "cancelled") {
+                        throw new OperationCanceledException("RoadRunner worker batch was cancelled.", cancellationToken);
+                    }
+                    if (response.Type != "result") {
+                        throw new InvalidOperationException($"RoadRunner worker batch failed for {batch.Jobs.Count} job(s): {formatError(response.Error)}");
+                    }
+                    return response.Results ?? [];
+                } catch (InvalidOperationException) when (cancellationToken.IsCancellationRequested) {
+                    throw new OperationCanceledException(cancellationToken);
+                } finally {
+                    await registration.DisposeAsync().ConfigureAwait(false);
+                    await cancellationRequest.ConfigureAwait(false);
                 }
-                return response.Results ?? [];
             } finally {
                 _gate.Release();
+            }
+        }
+
+        private async Task<WorkerResponseDto> sendSimulationRequest(
+            SbmlSimulationBatchJobDto batch,
+            Action<int> jobCompleted,
+            CancellationToken cancellationToken
+        ) {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "simulate") {
+                Content = JsonContent.Create(batch, options: JsonOptions)
+            };
+            using var timeout = new CancellationTokenSource(_httpClient.Timeout);
+            // Read headers immediately, rather than buffering the entire batch response before
+            // delivering progress. Cancellation is sent to /cancel, never to this HTTP request.
+            using var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
+            using var stream = await response.Content.ReadAsStreamAsync(timeout.Token).ConfigureAwait(false);
+            var result = await readSimulationResponse(stream, batch.BatchId, batch.Jobs.Count, jobCompleted, cancellationToken, timeout.Token).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode || result.Type == "error") {
+                throwWorkerError(result);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Reads the stream from the http request line by line, to process the progress message. 
+        /// {"Type":"progress","BatchId":42,"JobIndex":0}
+        /// {"Type":"progress","BatchId":42,"JobIndex":1}
+        /// {"Type":"result","Results":[...]}
+        /// </summary>
+        public static async Task<WorkerResponseDto> readSimulationResponse(
+            Stream stream,
+            long batchId,
+            int jobCount,
+            Action<int> jobCompleted,
+            CancellationToken cancellationToken,
+            CancellationToken responseTimeoutToken = default
+        ) {
+            using var reader = new StreamReader(stream, leaveOpen: true);
+            ExceptionDispatchInfo progressError = null;
+            while (await reader.ReadLineAsync(responseTimeoutToken).ConfigureAwait(false) is { } line) {
+                var message = JsonSerializer.Deserialize<WorkerResponseDto>(line, JsonOptions)
+                    ?? throw new InvalidDataException("RoadRunner worker returned an empty stream message.");
+                if (message.ProtocolVersion != 1) {
+                    throw new InvalidDataException("RoadRunner worker returned an unsupported protocol version.");
+                }
+                if (message.Type != "progress") {
+                    // Even a throwing progress subscriber must not release the worker while its
+                    // simulation is still running. Defer the exception until the final response.
+                    progressError?.Throw();
+                    return message;
+                }
+                if (message.BatchId != batchId || message.JobIndex is not int index || index < 0 || index >= jobCount) {
+                    continue;
+                }
+                if (progressError == null && !cancellationToken.IsCancellationRequested) {
+                    try {
+                        jobCompleted?.Invoke(index);
+                    } catch (Exception ex) {
+                        progressError = ExceptionDispatchInfo.Capture(ex);
+                    }
+                }
+            }
+            throw new InvalidDataException("RoadRunner worker progress stream ended without a final response.");
+        }
+
+        private async Task OnCancellationRequested(long batchId) {
+            try {
+                await sendRequest<WorkerResponseDto>("cancel", new SbmlSimulationCancellationDto {
+                    BatchId = batchId
+                }).ConfigureAwait(false);
+            } catch (Exception ex) {
+                // Cancellation callbacks must not throw into the host's CancellationTokenSource.
+                captureDiagnostic("cancel", $"Failed to cancel batch {batchId}: {ex.Message}");
             }
         }
 
@@ -134,7 +227,9 @@ namespace MCRA.Utils.Sbml.BatchSimulation.OutOfProcess {
             Trace.WriteLine(message);
             lock (_diagnosticsLock) {
                 _diagnostics.AppendLine(message);
-                if (_diagnostics.Length > 16_000) _diagnostics.Remove(0, _diagnostics.Length - 16_000);
+                if (_diagnostics.Length > 16_000) { 
+                    _diagnostics.Remove(0, _diagnostics.Length - 16_000); 
+                }
             }
         }
 
@@ -171,13 +266,17 @@ namespace MCRA.Utils.Sbml.BatchSimulation.OutOfProcess {
             var result = JsonSerializer.Deserialize<TResponse>(payload, JsonOptions)
                 ?? throw new InvalidDataException("RoadRunner worker returned an empty response.");
             if (!response.IsSuccessStatusCode && result is WorkerResponseDto workerResponse) {
-                var exception = new InvalidOperationException($"RoadRunner worker request failed: {formatError(workerResponse.Error)}");
-                if (!string.IsNullOrWhiteSpace(workerResponse.JobId)) {
-                    exception.Data["JobId"] = workerResponse.JobId;
-                }
-                throw exception;
+                throwWorkerError(workerResponse);
             }
             return result;
+        }
+
+        private void throwWorkerError(WorkerResponseDto response) {
+            var exception = new InvalidOperationException($"RoadRunner worker request failed: {formatError(response.Error)}");
+            if (!string.IsNullOrWhiteSpace(response.JobId)) {
+                exception.Data["JobId"] = response.JobId;
+            }
+            throw exception;
         }
 
         private string formatError(string error) => string.IsNullOrWhiteSpace(error)

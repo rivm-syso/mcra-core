@@ -26,8 +26,8 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
             ICollection<ExposureRoute> routes,
             ExposureUnitTriple exposureUnit,
             ICollection<TargetUnit> targetUnits,
-            ProgressState progressState,
-            IRandom generator
+            IRandom generator,
+            ProgressState progressState
         );
 
         List<AggregateIndividualExposure> CalculateIndividualTargetExposures(
@@ -35,8 +35,8 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
             ICollection<ExposureRoute> routes,
             ExposureUnitTriple exposureUnit,
             ICollection<TargetUnit> targetUnits,
-            ProgressState progressState,
-            IRandom generator
+            IRandom generator,
+            ProgressState progressState
         );
 
         /// <summary>

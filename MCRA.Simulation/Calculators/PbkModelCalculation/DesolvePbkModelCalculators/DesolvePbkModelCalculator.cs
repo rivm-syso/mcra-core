@@ -7,6 +7,7 @@ using MCRA.Simulation.Calculators.ExternalExposureCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation.ExposureEventsGeneration;
 using MCRA.Simulation.Objects;
 using MCRA.Utils.ExtensionMethods;
+using MCRA.Utils.ProgressReporting;
 using MCRA.Utils.R.REngines;
 using MCRA.Utils.Statistics;
 
@@ -42,7 +43,8 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalcula
             ExposureUnitTriple exposureUnit,
             ICollection<ExposureRoute> routes,
             ICollection<TargetUnit> targetUnits,
-            IRandom generator
+            IRandom generator,
+            ProgressState progressState = null
         ) {
             // Get time resolution
             var timeUnitMultiplier = TimeUnit.Days.GetTimeUnitMultiplier(PbkModelSpecification.Resolution);

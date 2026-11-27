@@ -60,7 +60,7 @@ namespace MCRA.Simulation.Test.UnitTests.OutputGeneration.ActionSummaries.Target
                     exposureUnit,
                     [targetUnit],
                     random,
-                    new ProgressState()
+                    new CompositeProgressState()
                 );
 
             var absorptionFactorsPerCompound = kineticConversionFactors.ToDictionary(c => (c.Key, substance), c => c.Value);
@@ -115,7 +115,7 @@ namespace MCRA.Simulation.Test.UnitTests.OutputGeneration.ActionSummaries.Target
                     exposureUnit,
                     [targetUnit],
                     random,
-                    new ProgressState()
+                    new CompositeProgressState()
                 );
 
             var absorptionFactorsPerCompound = kineticConversionFactors

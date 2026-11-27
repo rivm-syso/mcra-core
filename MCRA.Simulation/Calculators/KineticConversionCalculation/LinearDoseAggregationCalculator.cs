@@ -5,7 +5,6 @@ using MCRA.Simulation.Calculators.KineticConversionFactorModels;
 using MCRA.Simulation.Calculators.TargetExposuresCalculation;
 using MCRA.Simulation.Calculators.TargetExposuresCalculation.AggregateExposures;
 using MCRA.Simulation.Calculators.TargetExposuresCalculation.KineticConversionFactorCalculation;
-using MCRA.Simulation.Constants;
 using MCRA.Simulation.Objects;
 using MCRA.Utils.ProgressReporting;
 using MCRA.Utils.Statistics;
@@ -44,8 +43,8 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
             ICollection<ExposureRoute> routes,
             ExposureUnitTriple exposureUnit,
             ICollection<TargetUnit> targetUnits,
-            ProgressState progressState,
-            IRandom generator
+            IRandom generator,
+            ProgressState progressState
         ) {
             var result = new List<AggregateIndividualDayExposure>();
             foreach (var individualDayExposure in individualDayExposures) {
@@ -85,8 +84,8 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
             ICollection<ExposureRoute> routes,
             ExposureUnitTriple exposureUnit,
             ICollection<TargetUnit> targetUnits,
-            ProgressState progressState,
-            IRandom generator
+            IRandom generator,
+            ProgressState progressState
         ) {
             var result = new List<AggregateIndividualExposure>();
             foreach (var externalIndividualExposure in externalIndividualExposures) {
@@ -282,11 +281,6 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
         /// <summary>
         /// Align the absorption factor
         /// </summary>
-        /// <param name="externalIndividualExposures"></param>
-        /// <param name="exposureUnit"></param>
-        /// <param name="targetUnit"></param>
-        /// <param name="model"></param>
-        /// <returns></returns>
         private double getAlignedConversionFactor(
             ICollection<IExternalIndividualExposure> externalIndividualExposures,
             ExposureUnitTriple exposureUnit,

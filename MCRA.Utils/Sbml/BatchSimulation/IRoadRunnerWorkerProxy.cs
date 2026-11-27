@@ -13,5 +13,9 @@ public interface IRoadRunnerWorkerProxy : IDisposable {
     /// Runs all given jobs against this proxy's (single) worker/model instance and returns their
     /// results in the same order as <paramref name="jobs"/>.
     /// </summary>
-    Task<List<SbmlSimulationJobResult>> RunAsync(List<SbmlSimulationJob> jobs);
+    Task<List<SbmlSimulationJobResult>> RunAsync(
+        List<SbmlSimulationJob> jobs,
+        CancellationToken cancellationToken,
+        Action<int> jobCompleted = null
+    );
 }
