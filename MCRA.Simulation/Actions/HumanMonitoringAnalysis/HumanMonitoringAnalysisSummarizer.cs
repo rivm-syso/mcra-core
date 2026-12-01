@@ -435,7 +435,7 @@ namespace MCRA.Simulation.Actions.HumanMonitoringAnalysis {
                     hbmMeasuredMatrixIndividualDayCollections,
                     data.ActiveSubstances,
                     data.KineticConversionFactorModels,
-                    data.KineticModelInstances
+                    data.PbkModelInstances
                 );
                 subHeader.SaveSummarySection(section);
             } else {
@@ -453,7 +453,7 @@ namespace MCRA.Simulation.Actions.HumanMonitoringAnalysis {
                     hbmMeasuredMatrixIndividualCollections,
                     data.ActiveSubstances,
                     data.KineticConversionFactorModels,
-                    data.KineticModelInstances
+                    data.PbkModelInstances
                 );
                 subHeader.SaveSummarySection(section);
             }

@@ -1,15 +1,15 @@
-﻿using MCRA.Data.Compiled.Objects;
-using MCRA.General;
+﻿using MCRA.General;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 
-namespace MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators.KarrerKineticModelCalculation {
+namespace MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators {
 
     public class KarrerKineticModelCalculator : DesolvePbkModelCalculator {
 
         public KarrerKineticModelCalculator(
-            KineticModelInstance kineticModelInstance,
+            DesolvePbkModelInstance modelInstance,
             PbkSimulationSettings simulationSettings,
             Dictionary<ExposureRoute, double> absorptionFactors = null
-        ) : base(kineticModelInstance, simulationSettings, absorptionFactors) {
+        ) : base(modelInstance, simulationSettings, absorptionFactors) {
         }
 
         /// <summary>

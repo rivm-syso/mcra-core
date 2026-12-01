@@ -72,7 +72,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
             var filename = "Resources/PbkModels/EuroMixGenericPbk.sbml";
             var substances = FakeSubstancesGenerator.Create(1);
             var pbkModelInstances = substances
-                .Select(r => FakeKineticModelsGenerator.CreateSbmlPbkModelInstance(r, filename, [("BM", 70D)]))
+                .Select(r => FakePbkModelInstancesGenerator.CreateSbmlPbkModelInstance(r, filename, [("BM", 70D)]))
                 .ToList();
 
             var project = new ProjectDto();
@@ -91,7 +91,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
 
             var data = new ActionData() {
                 ActiveSubstances = substances,
-                KineticModelInstances = pbkModelInstances
+                PbkModelInstances = pbkModelInstances
             };
 
             var reportFileName = $"TestCompute_{exposureType}";
@@ -128,7 +128,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
             var filename = "Resources/PbkModels/simple_oral.sbml";
             var substances = FakeSubstancesGenerator.Create(1);
             var pbkModelInstances = substances
-                .Select(r => FakeKineticModelsGenerator.CreateSbmlPbkModelInstance(r, filename))
+                .Select(r => FakePbkModelInstancesGenerator.CreateSbmlPbkModelInstance(r, filename))
                 .ToList();
 
             var numIndividuals = 3;
@@ -157,7 +157,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
 
             var data = new ActionData() {
                 ActiveSubstances = substances,
-                KineticModelInstances = pbkModelInstances,
+                PbkModelInstances = pbkModelInstances,
                 Individuals = individuals
             };
 
@@ -196,7 +196,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
             var filename = "Resources/PbkModels/simple_lifetime.sbml";
             var substances = FakeSubstancesGenerator.Create(1);
             var pbkModelInstances = substances
-                .Select(r => FakeKineticModelsGenerator.CreateSbmlPbkModelInstance(r, filename))
+                .Select(r => FakePbkModelInstancesGenerator.CreateSbmlPbkModelInstance(r, filename))
                 .ToList();
 
             var project = new ProjectDto();
@@ -219,7 +219,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
 
             var data = new ActionData() {
                 ActiveSubstances = substances,
-                KineticModelInstances = pbkModelInstances
+                PbkModelInstances = pbkModelInstances
             };
 
             var bwAdjustmentStr = bwAdjustment ? "_bwAdjusted" : string.Empty;

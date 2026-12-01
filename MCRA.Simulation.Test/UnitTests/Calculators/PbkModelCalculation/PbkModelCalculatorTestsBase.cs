@@ -2,6 +2,7 @@
 using MCRA.General;
 using MCRA.Simulation.Calculators.KineticConversionCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Simulation.Test.Helpers;
 using MCRA.Simulation.Test.Mock.FakeDataGenerators;
 using MCRA.Utils.ProgressReporting;
@@ -9,20 +10,17 @@ using MCRA.Utils.Statistics;
 
 namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation {
 
-    /// <summary>
-    /// KineticModelCalculation calculator
-    /// </summary>
     [TestClass]
     public abstract class PbkModelCalculatorTestsBase {
 
         private static readonly string _baseOutputPath = Path.Combine(TestUtilities.TestOutputPath, "PbkModelCalculators");
 
-        protected abstract KineticModelInstance getDefaultInstance(params Compound[] substances);
+        protected abstract IPbkModelInstance getDefaultInstance(params Compound[] substances);
 
         protected abstract PbkSimulationSettings getDefaultSimulationSettings();
 
         protected abstract IPbkModelCalculator createCalculator(
-            KineticModelInstance instance,
+            IPbkModelInstance instance,
             PbkSimulationSettings simulationSettings,
             Dictionary<ExposureRoute, double> absorptionFactors = null
         );

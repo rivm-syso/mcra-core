@@ -1,4 +1,5 @@
 ﻿using MCRA.Data.Compiled.Objects;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 
 namespace MCRA.Simulation.OutputGeneration {
 
@@ -9,8 +10,13 @@ namespace MCRA.Simulation.OutputGeneration {
         public List<PbkModelParameterSummaryRecord> UnmatchedParameterRecords { get; set; }
 
         public void Summarize(
-            ICollection<KineticModelInstance> kineticModelInstances
+            ICollection<IPbkModelInstance> modelInstances
         ) {
+            var kineticModelInstances = modelInstances
+                .Where(r => r is PbkModelInstance)
+                .Cast<PbkModelInstance>()
+                .Select(r => r.ModelInstance)
+                .ToList();
             var records = new List<PbkModelParameterSummaryRecord>();
             foreach (var instance in kineticModelInstances) {
                 var unmatchedParameters = instance.KineticModelInstanceParameters

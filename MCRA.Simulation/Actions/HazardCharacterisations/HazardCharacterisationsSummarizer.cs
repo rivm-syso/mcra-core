@@ -311,15 +311,15 @@ namespace MCRA.Simulation.Actions.HazardCharacterisations {
                         .Any(r => r.Values.Any(x => x is SubstanceTargetExposurePattern))
                     ) {
                         var section = new PbkModelTimeCourseSection();
-                        var kineticModelInstance = data.KineticModelInstances
-                            .Single(c => c.Substances.Contains(substance));
+                        var modelInstance = data.PbkModelInstances
+                            .Single(c => c.OutputSubstances.Contains(substance));
                         var subHeader1 = subHeader.AddSubSectionHeaderFor(
                             section: section,
                             title: $"Hazard characterisations drilldown PBK model {substance.Name}",
                             order: subOrder++
                         );
                         section.Summarize(
-                            kineticModelInstance,
+                            modelInstance,
                             [record.AggregateIndividualExposure],
                             [record.ExternalTargetUnit.ExposureRoute],
                             substance,

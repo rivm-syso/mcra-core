@@ -2,8 +2,7 @@
 using MCRA.General;
 using MCRA.Simulation.Calculators.KineticConversionCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation;
-using MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators.CosmosKineticModelCalculation;
-using MCRA.Simulation.Calculators.TargetExposuresCalculation.AggregateExposures;
+using MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators;
 using MCRA.Simulation.Calculators.TargetExposuresCalculation.TargetExposuresCalculators;
 using MCRA.Simulation.OutputGeneration;
 using MCRA.Simulation.Test.Mock.FakeDataGenerators;
@@ -37,13 +36,13 @@ namespace MCRA.Simulation.Test.UnitTests.OutputGeneration.ActionSummaries.Target
             var individualExposures = FakeExternalExposureGenerator.CreateExternalIndividualExposures(individualDays, substances, paths, seed);
 
             // TODO: refactor to not use pbkmodel directly here
-            var modelInstance = FakeKineticModelsGenerator.CreatePbkModelInstance(substance);
+            var modelInstance = FakePbkModelInstancesGenerator.CreateDesolvePbkModelInstance(substance);
             var simulationSettings = new PbkSimulationSettings() {
                 NumberOfSimulatedDays = 5,
                 NumberOfOralDosesPerDay = 1,
                 NonStationaryPeriod = 1
             };
-            var pbkModelCalculator = new CosmosKineticModelCalculator(modelInstance, simulationSettings);
+            var pbkModelCalculator = new DesolvePbkModelCalculator(modelInstance, simulationSettings);
             var pbkKineticConversionCalculator = new PbkKineticConversionCalculator(pbkModelCalculator);
             var kineticConversionCalculatorProvider = new KineticConversionCalculatorProvider(
                 new Dictionary<Compound, IKineticConversionCalculator>() {
@@ -92,13 +91,13 @@ namespace MCRA.Simulation.Test.UnitTests.OutputGeneration.ActionSummaries.Target
             var targetUnit = TargetUnit.FromInternalDoseUnit(DoseUnit.ugPerL, BiologicalMatrix.Liver);
 
             // TODO: refactor to not use pbkmodel directly here
-            var modelInstance = FakeKineticModelsGenerator.CreatePbkModelInstance(substance);
+            var modelInstance = FakePbkModelInstancesGenerator.CreateDesolvePbkModelInstance(substance);
             var simulationSettings = new PbkSimulationSettings() {
                 NumberOfSimulatedDays = 5,
                 NumberOfOralDosesPerDay = 1,
                 NonStationaryPeriod = 1
             };
-            var pbkModelCalculator = new CosmosKineticModelCalculator(modelInstance, simulationSettings);
+            var pbkModelCalculator = new DesolvePbkModelCalculator(modelInstance, simulationSettings);
             var pbkKineticConversionCalculator = new PbkKineticConversionCalculator(pbkModelCalculator);
             var kineticConversionCalculatorProvider = new KineticConversionCalculatorProvider(
                 new Dictionary<Compound, IKineticConversionCalculator>() {

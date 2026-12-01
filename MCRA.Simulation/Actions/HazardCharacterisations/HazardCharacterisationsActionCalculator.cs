@@ -257,7 +257,7 @@ namespace MCRA.Simulation.Actions.HazardCharacterisations {
 
             var kineticModelFactory = ModuleConfig.ApplyKineticConversions
                 ? new KineticConversionCalculatorFactory(
-                    data.KineticModelInstances,
+                    data.PbkModelInstances,
                     data.KineticConversionFactorModels,
                     data.AbsorptionFactors,
                     ModuleConfig.TargetDoseLevelType,

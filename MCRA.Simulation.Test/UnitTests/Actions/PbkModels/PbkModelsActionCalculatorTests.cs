@@ -10,9 +10,7 @@ using MCRA.Simulation.Test.Mock.FakeDataGenerators;
 using MCRA.Utils.Statistics;
 
 namespace MCRA.Simulation.Test.UnitTests.Actions {
-    /// <summary>
-    /// Runs the PbkModels action
-    /// </summary>
+
     [TestClass]
     public class PbkModelsActionCalculatorTests : ActionCalculatorTestsBase {
 
@@ -27,7 +25,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
 
             var substances = FakeSubstancesGenerator.Create(1);
             var referenceCompound = substances.First();
-            var kineticModelinstance = FakeKineticModelsGenerator.CreatePbkModelInstance(referenceCompound);
+            var kineticModelinstance = FakePbkModelInstancesGenerator.CreateKineticModelInstance(referenceCompound);
             var kineticModelInstances = new List<KineticModelInstance>() { kineticModelinstance };
 
             var compiledData = new CompiledData() {
@@ -48,7 +46,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
             var calculator = new PbkModelsActionCalculator(project);
             var header = TestLoadAndSummarizeNominal(calculator, data, subsetManager, "TestLoad");
 
-            Assert.HasCount(1, data.KineticModelInstances);
+            Assert.HasCount(1, data.PbkModelInstances);
             var factorialSet = new UncertaintyFactorialSet() {
                 UncertaintySources = [UncertaintySource.PbkModelParameters]
             };

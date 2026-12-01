@@ -2,6 +2,7 @@
 using MCRA.General;
 using MCRA.General.PbkModelDefinitions.PbkModelSpecifications.Sbml;
 using MCRA.Simulation.Calculators.PbkModelCalculation;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Simulation.Calculators.PbkModelCalculation.SbmlModelCalculation;
 using MCRA.Simulation.Test.Mock.FakeDataGenerators;
 using MCRA.Utils.ProgressReporting;
@@ -284,7 +285,7 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.SbmlMod
                 individual.BodyWeight / 365);
         }
 
-        private KineticModelInstance createFakeModelInstance(
+        private IPbkModelInstance createFakeModelInstance(
             string file,
             Compound substance
         ) {
@@ -300,7 +301,7 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.SbmlMod
                 IdTestSystem = "Human",
                 IdModelDefinition = modelDefinition.Id,
             };
-            return instance;
+            return new PbkModelInstance(instance);
         }
     }
 }

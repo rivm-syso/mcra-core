@@ -2,11 +2,12 @@
 using MCRA.General;
 using MCRA.Simulation.Calculators.KineticConversionFactorModels;
 using MCRA.Simulation.Calculators.PbkModelCalculation;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 
 namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
     public sealed class KineticConversionCalculatorFactory {
 
-        private readonly ICollection<KineticModelInstance> _kineticModelInstances = [];
+        private readonly ICollection<IPbkModelInstance> _pbkModelInstances = [];
         private readonly ICollection<IKineticConversionFactorModel> _kineticConversionFactorModels = [];
         private readonly InternalModelType _internalModelType;
 
@@ -14,14 +15,15 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
         private readonly IDictionary<(ExposureRoute, Compound), SimpleAbsorptionFactor> _absorptionFactorsLookup;
 
         public KineticConversionCalculatorFactory(
-            ICollection<KineticModelInstance> kineticModelInstances,
+            ICollection<IPbkModelInstance> pbkModelInstances,
             ICollection<IKineticConversionFactorModel> kineticConversionFactorModels,
             ICollection<SimpleAbsorptionFactor> absorptionFactors,
             TargetLevelType targetLevelType,
             InternalModelType internalModelType,
             ICollection<ExposureRoute> exposureRoutes
         ) {
-            _absorptionFactorsLookup = absorptionFactors?.ToDictionary(r => (r.ExposureRoute, r.Substance)) ?? [];
+            _absorptionFactorsLookup = absorptionFactors?
+                .ToDictionary(r => (r.ExposureRoute, r.Substance)) ?? [];
             _exposureRoutes = exposureRoutes;
             if (targetLevelType == TargetLevelType.Systemic) {
                 // For systemic target level, always use conversion factor models based on absorption factors
@@ -35,21 +37,22 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
                 if (internalModelType == InternalModelType.ConversionFactorModel
                     || internalModelType == InternalModelType.PBKModel
                 ) {
-                    _kineticModelInstances = kineticModelInstances;
+                    _pbkModelInstances = pbkModelInstances;
                     _kineticConversionFactorModels = kineticConversionFactorModels;
                 } else if (internalModelType == InternalModelType.PBKModelOnly) {
-                    _kineticModelInstances = kineticModelInstances;
+                    _pbkModelInstances = pbkModelInstances;
                 }
             }
         }
 
         public KineticConversionCalculatorFactory(
-            ICollection<KineticModelInstance> kineticModelInstances,
+            ICollection<IPbkModelInstance> pbkModelInstances,
             ICollection<SimpleAbsorptionFactor> absorptionFactors,
             ICollection<ExposureRoute> exposureRoutes
         ) {
-            _kineticModelInstances = kineticModelInstances;
-            _absorptionFactorsLookup = absorptionFactors.ToDictionary(r => (r.ExposureRoute, r.Substance)) ?? [];
+            _pbkModelInstances = pbkModelInstances;
+            _absorptionFactorsLookup = absorptionFactors
+                .ToDictionary(r => (r.ExposureRoute, r.Substance)) ?? [];
             _exposureRoutes = exposureRoutes;
         }
 
@@ -59,8 +62,8 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
         ) {
             // First, check if there is a PBK model instance available
             // Note molecular weight is not needed for PBK model (and also linear dose aggregation model)
-            var instances = _kineticModelInstances?
-                .Where(r => r.IsHumanModel && r.Substances.Contains(substance))
+            var instances = _pbkModelInstances?
+                .Where(r => r.IsHumanModel() && r.OutputSubstances.Contains(substance))
                 .ToList();
             if (instances?.Count > 0) {
                 if (instances.Count > 1) {

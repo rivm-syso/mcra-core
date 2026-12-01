@@ -1,26 +1,24 @@
-﻿using MCRA.Data.Compiled.Objects;
-using MCRA.General;
+﻿using MCRA.General;
 using MCRA.General.PbkModelDefinitions.PbkModelSpecifications;
-using MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators.ChlorpyrifosPbkModelCalculation;
-using MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators.CosmosKineticModelCalculation;
-using MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators.KarrerKineticModelCalculation;
+using MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Simulation.Calculators.PbkModelCalculation.SbmlModelCalculation;
 
 namespace MCRA.Simulation.Calculators.PbkModelCalculation {
     public class PbkModelCalculatorFactory {
 
         public static IPbkModelCalculator Create(
-            KineticModelInstance modelInstance,
+            IPbkModelInstance modelInstance,
             PbkSimulationSettings simulationSettings,
             Dictionary<ExposureRoute, double> fallbackAbsorptionFactors
         ) {
             IPbkModelCalculator result = modelInstance.ModelType switch {
-                PbkModelType.DeSolve => new CosmosKineticModelCalculator(modelInstance, simulationSettings, fallbackAbsorptionFactors),
-                PbkModelType.EuroMix_Bisphenols_PBPK_model_V1 => new KarrerKineticModelCalculator(modelInstance, simulationSettings, fallbackAbsorptionFactors),
-                PbkModelType.EuroMix_Bisphenols_PBPK_model_V2 => new KarrerReImplementedKineticModelCalculator(modelInstance, simulationSettings, fallbackAbsorptionFactors),
-                PbkModelType.PBK_Chlorpyrifos_V1 => new ChlorpyrifosPbkModelCalculator(modelInstance, simulationSettings, fallbackAbsorptionFactors),
+                PbkModelType.DeSolve => new DesolvePbkModelCalculator(modelInstance as CosmosPbkModelInstance, simulationSettings, fallbackAbsorptionFactors),
+                PbkModelType.EuroMix_Bisphenols_PBPK_model_V1 => new KarrerKineticModelCalculator(modelInstance as DesolvePbkModelInstance, simulationSettings, fallbackAbsorptionFactors),
+                PbkModelType.EuroMix_Bisphenols_PBPK_model_V2 => new KarrerReImplementedKineticModelCalculator(modelInstance as DesolvePbkModelInstance, simulationSettings, fallbackAbsorptionFactors),
+                PbkModelType.PBK_Chlorpyrifos_V1 => new ChlorpyrifosPbkModelCalculator(modelInstance as DesolvePbkModelInstance, simulationSettings, fallbackAbsorptionFactors),
                 PbkModelType.SBML => new SbmlPbkModelCalculator(modelInstance, simulationSettings, fallbackAbsorptionFactors),
-                _ => throw new Exception($"No calculator for kinetic model code {modelInstance.IdModelDefinition}"),
+                _ => throw new Exception($"No calculator for PBK model [{modelInstance.KineticModelDefinition.Id}]."),
             };
             return result;
         }

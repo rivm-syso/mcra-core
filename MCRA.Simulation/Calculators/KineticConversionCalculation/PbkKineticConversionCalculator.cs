@@ -2,6 +2,7 @@
 using MCRA.General;
 using MCRA.Simulation.Calculators.ExternalExposureCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Simulation.Calculators.PbkModelCalculation.ReverseDoseCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation.TargetExposureFromTimeSeriesCalculation;
 using MCRA.Simulation.Calculators.TargetExposuresCalculation;
@@ -20,11 +21,11 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
 
         private readonly PbkSimulationSettings _simulationSettings;
 
-        public Compound Substance => _pbkModelCalculator.Substance;
+        public IPbkModelInstance ModelInstance => _pbkModelCalculator.PbkModelInstance;
 
-        public KineticModelInstance KineticModelInstance => _pbkModelCalculator.KineticModelInstance;
+        public Compound Substance => _pbkModelCalculator.PbkModelInstance.InputSubstance;
 
-        public List<Compound> OutputSubstances => _pbkModelCalculator.OutputSubstances;
+        public List<Compound> OutputSubstances => _pbkModelCalculator.PbkModelInstance.OutputSubstances;
 
         public PbkKineticConversionCalculator(
             IPbkModelCalculator pbkModelCalculator
@@ -34,11 +35,12 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
         }
 
         public PbkKineticConversionCalculator(
-            KineticModelInstance kineticModelInstance,
+            IPbkModelInstance pbkModelInstance,
             PbkSimulationSettings simulationSettings,
             Dictionary<ExposureRoute, double> absorptionFactors
         ) {
-            _pbkModelCalculator = PbkModelCalculatorFactory.Create(kineticModelInstance, simulationSettings, absorptionFactors);
+            _pbkModelCalculator = PbkModelCalculatorFactory
+                .Create(pbkModelInstance, simulationSettings, absorptionFactors);
             _simulationSettings = simulationSettings;
         }
 
@@ -183,7 +185,7 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
         ) {
             var exposurePerRoutes = computeAverageSubstanceExposurePerRoute(
                 externalIndividualExposures,
-                _pbkModelCalculator.KineticModelInstance.Substances.First(),
+                Substance,
                 routes,
                 exposureUnit
             );
@@ -225,7 +227,7 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
         ) {
             var exposurePerRoutes = computeAverageSubstanceExposurePerRoute(
                 externalIndividualDayExposures,
-                _pbkModelCalculator.KineticModelInstance.Substances.First(),
+                Substance,
                 exposureUnit,
                 routes
             );

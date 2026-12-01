@@ -1,23 +1,24 @@
 ﻿using MCRA.Data.Compiled.Objects;
 using MCRA.General;
 using MCRA.Simulation.Calculators.PbkModelCalculation;
-using MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators.KarrerKineticModelCalculation;
+using MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 
 namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.DesolvePbkModelCalculators {
 
     [TestClass]
     public class KarrerBisphenolsPbkModelCalculatorTests : DesolvePbkModelCalculatorBaseTests {
-        protected override KineticModelInstance getDefaultInstance(params Compound[] substance) {
+        protected override IPbkModelInstance getDefaultInstance(params Compound[] substance) {
             var instance = createFakeModelInstance(substance.Single());
             return instance;
         }
 
         protected override IPbkModelCalculator createCalculator(
-            KineticModelInstance instance,
+            IPbkModelInstance instance,
             PbkSimulationSettings simulationSettings,
             Dictionary<ExposureRoute, double> absorptionFactors = null
         ) {
-            return new KarrerReImplementedKineticModelCalculator(instance, simulationSettings, absorptionFactors);
+            return new KarrerReImplementedKineticModelCalculator(instance as DesolvePbkModelInstance, simulationSettings, absorptionFactors);
         }
 
         protected override TargetUnit getDefaultInternalTarget() {
@@ -40,7 +41,7 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.Desolve
             testForwardChronic(route);
         }
 
-        private static KineticModelInstance createFakeModelInstance(Compound substance) {
+        private static IPbkModelInstance createFakeModelInstance(Compound substance) {
             var idModelDefinition = "EuroMix_Bisphenols_PBPK_model_V2";
             var idModelInstance = $"{idModelDefinition}-{substance.Code}";
             var kineticModelParameters = new List<KineticModelInstanceParameter>();
@@ -254,7 +255,8 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.Desolve
                 IdModelDefinition = idModelDefinition,
                 IdTestSystem = "Human",
             };
-            return kineticModel;
+
+            return new DesolvePbkModelInstance(kineticModel);
         }
     }
 }

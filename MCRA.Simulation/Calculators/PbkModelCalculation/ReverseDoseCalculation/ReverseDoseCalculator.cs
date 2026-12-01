@@ -37,7 +37,7 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation.ReverseDoseCalculation
                 var externalExposure = ExternalIndividualDayExposure
                     .FromSingleDose(
                         externalExposureRoute,
-                        pbkModelCalculator.Substance,
+                        pbkModelCalculator.PbkModelInstance.InputSubstance,
                         x,
                         externalExposureUnit,
                         individual

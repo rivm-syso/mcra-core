@@ -113,6 +113,7 @@ using MCRA.Simulation.Calculators.KineticConversionFactorModels;
 using MCRA.Simulation.Calculators.ModelledFoodsCalculation;
 using MCRA.Simulation.Calculators.OccupationalScenarioExposureCalculation;
 using MCRA.Simulation.Calculators.OccurrencePatternsCalculation;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Simulation.Calculators.ProcessingFactorCalculation.ProcessingFactorModels;
 using MCRA.Simulation.Calculators.RiskCalculation;
 using MCRA.Simulation.Calculators.SingleValueDietaryExposuresCalculation;
@@ -727,9 +728,9 @@ namespace MCRA.Simulation {
         }
 
         // PbkModels
-        public ICollection<KineticModelInstance> KineticModelInstances {
-            get => GetOrCreateModuleOutputData<PbkModelsOutputData>(ActionType.PbkModels).KineticModelInstances;
-            set => GetOrCreateModuleOutputData<PbkModelsOutputData>(ActionType.PbkModels).KineticModelInstances = value;
+        public ICollection<IPbkModelInstance> PbkModelInstances {
+            get => GetOrCreateModuleOutputData<PbkModelsOutputData>(ActionType.PbkModels).PbkModelInstances;
+            set => GetOrCreateModuleOutputData<PbkModelsOutputData>(ActionType.PbkModels).PbkModelInstances = value;
         }
 
         public ICollection<SimpleAbsorptionFactor> AbsorptionFactors {

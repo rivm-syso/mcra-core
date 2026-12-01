@@ -4,6 +4,7 @@ using MCRA.General.PbkModelDefinitions.PbkModelSpecifications;
 using MCRA.General.PbkModelDefinitions.PbkModelSpecifications.Sbml;
 using MCRA.Simulation.Calculators.KineticConversionCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Simulation.Calculators.PbkModelCalculation.ReverseDoseCalculation;
 using MCRA.Simulation.Test.Mock.FakeDataGenerators;
 using MCRA.Utils.Statistics;
@@ -13,9 +14,6 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.Reverse
     [TestClass]
     public class ReverseDoseCalculatorTests {
 
-        /// <summary>
-        /// PBK model: calculates reverse dose based on PBK model.
-        /// </summary>
         [TestMethod]
         [DataRow(ExposureType.Chronic, PbkModelType.SBML)]
         [DataRow(ExposureType.Acute, PbkModelType.SBML)]
@@ -37,7 +35,7 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.Reverse
                 PrecisionReverseDoseCalculation = 0.05
             };
             var instance = modelType switch {
-                PbkModelType.SBML => createFakeSbmlPbkModelCalculator(substance, simulationSettings),
+                PbkModelType.SBML => createFakeSbmlPbkModelCalculator(substance),
                 PbkModelType.DeSolve => createFakeDesolveModelInstance(substance),
                 _ => throw new NotImplementedException($"Model type {modelType} not implemented"),
             };
@@ -71,10 +69,7 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.Reverse
             Assert.AreEqual(internalDose, resultForward, 1e-1);
         }
 
-        private static KineticModelInstance createFakeSbmlPbkModelCalculator(
-            Compound substance,
-            PbkSimulationSettings simulationSettings
-        ) {
+        private static IPbkModelInstance createFakeSbmlPbkModelCalculator(Compound substance) {
             var filename = "Resources/PbkModels/EuroMixGenericPbk.sbml";
             var modelDefinition = SbmlPbkModelSpecificationBuilder
                 .CreateFromSbmlFile(filename);
@@ -90,10 +85,10 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.Reverse
                 IdModelDefinition = modelDefinition.Id,
             };
 
-            return instance;
+            return new PbkModelInstance(instance);
         }
 
-        private static KineticModelInstance createFakeDesolveModelInstance(
+        private static IPbkModelInstance createFakeDesolveModelInstance(
             Compound substance
         ) {
             var idModelDefinition = "EuroMix_Generic_PBTK_model_V6";
@@ -299,7 +294,7 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.Reverse
                 KineticModelDefinition = modelDefinition,
                 IdTestSystem = "Human",
             };
-            return kineticModel;
+            return new CosmosPbkModelInstance(kineticModel);
         }
     }
 }

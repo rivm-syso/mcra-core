@@ -7,7 +7,7 @@ using MCRA.General.Annotations;
 using MCRA.General.ModuleDefinitions.Settings;
 using MCRA.Simulation.Action;
 using MCRA.Simulation.Action.UncertaintyFactorial;
-using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelParameterDistributionModels;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Simulation.OutputGeneration;
 using MCRA.Utils.ProgressReporting;
 using MCRA.Utils.Statistics;
@@ -64,21 +64,14 @@ namespace MCRA.Simulation.Actions.PbkModels {
             var substances = data.ActiveSubstances ?? data.AllCompounds;
             var instances = subsetManager.AllPbkModels
                 .Where(r => substances.Contains(r.Substances.First()))
+                .Select(PbkModelInstanceFactory.Create)
                 .ToList();
-            data.KineticModelInstances = instances;
-            if (data.KineticModelInstances != null && data.KineticModelInstances.Any()) {
-                var modelSettings = ModuleConfig;
-                foreach (var model in data.KineticModelInstances) {
-                    model.PbkModelDefinition = data.AllPbkModelDefinitions?
-                        .Where(c => c.IdModelDefinition.Equals(model.IdModelDefinition, StringComparison.OrdinalIgnoreCase))
-                        .FirstOrDefault();
-                }
-            }
+            data.PbkModelInstances = instances;
             localProgress.Update(100);
         }
 
         protected override void loadDefaultData(ActionData data) {
-            data.KineticModelInstances = [];
+            data.PbkModelInstances = [];
         }
 
         protected override void summarizeActionResult(
@@ -101,13 +94,12 @@ namespace MCRA.Simulation.Actions.PbkModels {
             CompositeProgressState progressReport
         ) {
             var localProgress = progressReport.NewProgressState(100);
-            if (data.KineticModelInstances != null && factorialSet.Contains(UncertaintySource.PbkModelParameters)) {
+            if (data.PbkModelInstances != null && factorialSet.Contains(UncertaintySource.PbkModelParameters)) {
                 localProgress.Update("Resampling PBK model parameters.");
-                var resampledModelInstances = resampleKineticModelParameters(
-                    data.KineticModelInstances,
+                resampleKineticModelParameters(
+                    data.PbkModelInstances,
                     uncertaintySourceGenerators[UncertaintySource.PbkModelParameters]
                 );
-                data.KineticModelInstances = resampledModelInstances;
             }
             localProgress.Update(100);
         }
@@ -115,25 +107,14 @@ namespace MCRA.Simulation.Actions.PbkModels {
         /// <summary>
         /// Resampling parameters of kinetic model, uncertainty
         /// </summary>
-        private ICollection<KineticModelInstance> resampleKineticModelParameters(
-            ICollection<KineticModelInstance> kineticModelInstances,
+        private void resampleKineticModelParameters(
+            ICollection<IPbkModelInstance> modelInstances,
             IRandom random
         ) {
             var instances = new List<KineticModelInstance>();
-            foreach (var kineticModelinstance in kineticModelInstances) {
-                var modelParameters = new Dictionary<string, KineticModelInstanceParameter>();
-                foreach (var parameter in kineticModelinstance.KineticModelInstanceParameters.Values) {
-                    var model = parameter.CvUncertainty.HasValue
-                        ? PbkModelParameterDistributionModelFactory.Create(parameter.DistributionType)
-                        : new PbkModelParameterDeterministicModel();
-                    model.Initialize(parameter.Value, parameter.CvUncertainty);
-                    modelParameters[parameter.Parameter] = parameter.Clone(model.Sample(random));
-                }
-                var clone = kineticModelinstance.Clone();
-                clone.KineticModelInstanceParameters = modelParameters;
-                instances.Add(clone);
+            foreach (var instance in modelInstances) {
+                instance.ResampleParameters(random);
             }
-            return instances;
         }
     }
 }

@@ -4,7 +4,8 @@ using MCRA.Simulation.Calculators.DietaryExposureCalculation.IndividualDietaryEx
 using MCRA.Simulation.Calculators.ExternalExposureCalculation;
 using MCRA.Simulation.Calculators.KineticConversionCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation;
-using MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators.ChlorpyrifosPbkModelCalculation;
+using MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Simulation.Calculators.PbkModelCalculation.TargetExposureFromTimeSeriesCalculation;
 using MCRA.Simulation.Objects;
 using MCRA.Simulation.Test.Mock.FakeDataGenerators;
@@ -15,13 +16,10 @@ using MCRA.Utils.Statistics;
 
 namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.DesolvePbkModelCalculators {
 
-    /// <summary>
-    /// KineticModelCalculation calculator
-    /// </summary>
     [TestClass]
     public class ChlorpyrifosPbkModelCalculatorTest : PbkModelCalculatorTestsBase {
 
-        protected override KineticModelInstance getDefaultInstance(
+        protected override IPbkModelInstance getDefaultInstance(
             params Compound[] substances
         ) {
             var instance = createFakeModelInstance(
@@ -32,11 +30,11 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.Desolve
         }
 
         protected override IPbkModelCalculator createCalculator(
-            KineticModelInstance instance,
+            IPbkModelInstance instance,
             PbkSimulationSettings simulationSettings,
             Dictionary<ExposureRoute, double> absorptionFactors = null
         ) {
-            return new ChlorpyrifosPbkModelCalculator(instance, simulationSettings, absorptionFactors);
+            return new ChlorpyrifosPbkModelCalculator(instance as DesolvePbkModelInstance, simulationSettings, absorptionFactors);
         }
 
         protected override PbkSimulationSettings getDefaultSimulationSettings() {
@@ -153,7 +151,7 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.Desolve
             };
 
             var targetUnit = TargetUnit.FromInternalDoseUnit(DoseUnit.mgPerL, biologicalMatrix);
-            var model = new ChlorpyrifosPbkModelCalculator(instance, simulationSettings);
+            var model = new ChlorpyrifosPbkModelCalculator(instance as DesolvePbkModelInstance, simulationSettings);
             var outputPath = CreateTestOutputPath($"Matrix_{biologicalMatrix}");
             using var logger = new FileLogger(Path.Combine(outputPath, $"Chlorpyrifos_DeSolve_{biologicalMatrix}.R"));
             model.CreateREngine = () => new LoggingRDotNetEngine(logger);
@@ -215,7 +213,7 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.Desolve
         /// <summary>
         /// Creates a Chlorpyrifos v1 kinetic model instance.
         /// </summary>
-        public static KineticModelInstance createFakeModelInstance(
+        public static IPbkModelInstance createFakeModelInstance(
             string idModelInstance,
             List<Compound> substances
         ) {
@@ -575,7 +573,7 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.Desolve
                 IdModelDefinition = idModelDefinition,
                 IdTestSystem = "Human",
             };
-            return kineticModel;
+            return new DesolvePbkModelInstance(kineticModel);
         }
     }
 }

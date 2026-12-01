@@ -1,6 +1,7 @@
 ﻿using MCRA.Data.Compiled.Objects;
 using MCRA.General;
 using MCRA.Simulation.Calculators.PbkModelCalculation;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Simulation.Calculators.TargetExposuresCalculation.AggregateExposures;
 using MCRA.Utils.ExtensionMethods;
 
@@ -15,7 +16,7 @@ namespace MCRA.Simulation.OutputGeneration {
         public double Maximum { get; set; }
 
         public void Summarize<T>(
-            KineticModelInstance kineticModelInstance,
+            IPbkModelInstance kineticModelInstance,
             ICollection<T> targetExposures,
             ICollection<ExposureRoute> routes,
             Compound substance,
@@ -23,7 +24,7 @@ namespace MCRA.Simulation.OutputGeneration {
             ExposureUnitTriple externalExposureUnit,
             bool isLifetime,
             int nonStationaryPeriod
-       ) where T : AggregateIndividualExposureBase {
+        ) where T : AggregateIndividualExposureBase {
             if (targetUnits.Count > 1) {
                 throw new NotImplementedException();
             }
@@ -32,7 +33,6 @@ namespace MCRA.Simulation.OutputGeneration {
             PbkModelSummaryRecord = new PbkModelSummaryRecord() {
                 ModelCode = kineticModelInstance.KineticModelDefinition.Id,
                 ModelName = kineticModelInstance.KineticModelDefinition.Name,
-                ModelInstanceCode = kineticModelInstance.IdModelInstance,
                 SubstanceCode = substance.Code,
                 SubstanceName = substance.Name,
                 Routes = string.Join(", ", routes.Select(c => c.GetShortDisplayName())),

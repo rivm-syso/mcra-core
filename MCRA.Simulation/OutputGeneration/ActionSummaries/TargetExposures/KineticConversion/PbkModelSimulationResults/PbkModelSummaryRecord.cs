@@ -12,10 +12,6 @@ namespace MCRA.Simulation.OutputGeneration {
         [DisplayName("Model code")]
         public string ModelCode { get; set; }
 
-        [Description("Model instance code.")]
-        [DisplayName("Model instance code")]
-        public string ModelInstanceCode { get; set; }
-
         [Description("Substance name.")]
         [DisplayName("Substance name")]
         public string SubstanceName { get; set; }

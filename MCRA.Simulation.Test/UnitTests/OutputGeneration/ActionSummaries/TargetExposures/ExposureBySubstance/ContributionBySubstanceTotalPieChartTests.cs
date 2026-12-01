@@ -29,7 +29,7 @@ namespace MCRA.Simulation.Test.UnitTests.OutputGeneration.ActionSummaries.Target
                 var rpfs = substances.ToDictionary(r => r, r => 1d);
                 var memberships = substances.ToDictionary(r => r, r => 1d);
                 var kineticConversionFactors = FakeAbsorptionFactorsGenerator.CreateAbsorptionFactors(substances, .1);
-                var kineticModelCalculators = FakeKineticModelsGenerator.CreateAbsorptionFactorKineticModelCalculators(
+                var kineticModelCalculators = FakeKineticConversionCalculatorGenerator.CreateAbsorptionFactorKineticModelCalculators(
                     substances,
                     kineticConversionFactors,
                     targetUnit

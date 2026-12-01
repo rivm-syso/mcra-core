@@ -4,6 +4,7 @@ using MCRA.Simulation.Calculators.DietaryExposureCalculation.IndividualDietaryEx
 using MCRA.Simulation.Calculators.ExternalExposureCalculation;
 using MCRA.Simulation.Calculators.KineticConversionFactorModels.KineticConversionFactorModelCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Simulation.Calculators.PbkModelCalculation.TargetExposureFromTimeSeriesCalculation;
 using MCRA.Simulation.Objects;
 using MCRA.Utils;
@@ -16,7 +17,7 @@ namespace MCRA.Simulation.Calculators.KineticConversionFactorModels {
 
         public List<KineticConversionFactorCalculationResult> ComputeFromPbk(
             ICollection<Compound> activeSubstance,
-            ICollection<KineticModelInstance> pbkModelInstances,
+            ICollection<IPbkModelInstance> pbkModelInstances,
             PbkSimulationSettings simulationSettings,
             ICollection<SimpleAbsorptionFactor> absorptionFactors,
             ExposureUnitTriple externalExposureUnit,
@@ -78,7 +79,7 @@ namespace MCRA.Simulation.Calculators.KineticConversionFactorModels {
 
         public static KineticConversionFactorCalculationResult ComputeFromPbk(
             Compound substance,
-            KineticModelInstance pbkModelInstance,
+            IPbkModelInstance pbkModelInstance,
             PbkSimulationSettings simulationSettings,
             Dictionary<ExposureRoute, double> absorptionFactors,
             ExposureUnitTriple externalExposureUnit,
@@ -142,7 +143,7 @@ namespace MCRA.Simulation.Calculators.KineticConversionFactorModels {
                 var targetExposures = simulationTargetExposures
                     .Select(r => r[targetUnit.Target])
                     .ToList();
-                foreach (var toSubstance in pbkModelCalculator.OutputSubstances) {
+                foreach (var toSubstance in pbkModelCalculator.PbkModelInstance.OutputSubstances) {
                     var toTargetExposures = targetExposures
                         .Select(r => r.TryGetValue(toSubstance, out var val) ? val : null)
                         .Select(r => r?.Exposure ?? 0)
@@ -169,7 +170,7 @@ namespace MCRA.Simulation.Calculators.KineticConversionFactorModels {
                                 .Select(r => r.TryGetValue(substance, out var val) ? val : null)
                                 .Select(r => r?.Exposure ?? 0)
                                 .ToList();
-                            foreach (var toSubstance in pbkModelCalculator.OutputSubstances) {
+                            foreach (var toSubstance in pbkModelCalculator.PbkModelInstance.OutputSubstances) {
                                 var toTargetExposures = simulationTargetExposures
                                     .Select(r => r[toTargetUnit.Target])
                                     .Select(r => r.TryGetValue(toSubstance, out var val) ? val : null)

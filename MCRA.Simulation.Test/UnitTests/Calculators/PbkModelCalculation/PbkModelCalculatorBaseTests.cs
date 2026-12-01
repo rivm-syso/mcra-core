@@ -3,6 +3,7 @@ using MCRA.General;
 using MCRA.General.PbkModelDefinitions.PbkModelSpecifications.DeSolve;
 using MCRA.Simulation.Calculators.ExternalExposureCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Simulation.Objects;
 using MCRA.Utils.ProgressReporting;
 using MCRA.Utils.Statistics;
@@ -14,11 +15,12 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation {
 
         public PbkModelCalculatorBaseTests()
             : base(
-                new KineticModelInstance() {
+                new PbkModelInstance(new KineticModelInstance() {
                     KineticModelDefinition = new DeSolvePbkModelSpecification() {
                         Parameters = []
-                    }
-                },
+                    },
+                    KineticModelInstanceParameters = new Dictionary<string, KineticModelInstanceParameter>()
+                }),
                 new PbkSimulationSettings(),
                 []
             ) {

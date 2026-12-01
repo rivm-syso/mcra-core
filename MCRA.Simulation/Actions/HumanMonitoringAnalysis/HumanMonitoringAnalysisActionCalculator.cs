@@ -236,7 +236,7 @@ namespace MCRA.Simulation.Actions.HumanMonitoringAnalysis {
                     var useKineticConversionFactorModels = ModuleConfig.UseKineticConversionFactorModels();
                     var kineticConversionCalculatorFactory = () => new TargetMatrixKineticConversionCalculator(
                         useKineticConversionFactorModels ? data.KineticConversionFactorModels : null,
-                        usePbkModels ? data.KineticModelInstances : null,
+                        usePbkModels ? data.PbkModelInstances : null,
                         usePbkModels
                             ? new PbkSimulationSettings() {
                                 NumberOfSimulatedDays = ModuleConfig.NumberOfDays,

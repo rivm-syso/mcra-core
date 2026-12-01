@@ -1,10 +1,10 @@
 ﻿using System.Globalization;
 using System.Reflection;
-using MCRA.Data.Compiled.Objects;
 using MCRA.General;
 using MCRA.General.PbkModelDefinitions.PbkModelSpecifications.DeSolve;
 using MCRA.Simulation.Calculators.ExternalExposureCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation.ExposureEventsGeneration;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Simulation.Objects;
 using MCRA.Utils.ExtensionMethods;
 using MCRA.Utils.ProgressReporting;
@@ -12,7 +12,7 @@ using MCRA.Utils.R.REngines;
 using MCRA.Utils.Statistics;
 
 namespace MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators {
-    public abstract class DesolvePbkModelCalculator : PbkModelCalculatorBase<DeSolvePbkModelSpecification> {
+    public class DesolvePbkModelCalculator : PbkModelCalculatorBase<DeSolvePbkModelSpecification> {
 
         private readonly string _dllFileName;
         private readonly string _modelFilePath;
@@ -21,10 +21,10 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalcula
         public Func<RDotNetEngine> CreateREngine = () => new RDotNetEngine();
 
         public DesolvePbkModelCalculator(
-            KineticModelInstance kineticModelInstance,
+            IPbkModelInstance modelInstance,
             PbkSimulationSettings simulationSettings,
             Dictionary<ExposureRoute, double> absorptionFactors = null
-        ) : base(kineticModelInstance, simulationSettings, absorptionFactors) {
+        ) : base(modelInstance, simulationSettings, absorptionFactors) {
             _dllFileName = Path.GetFileNameWithoutExtension(PbkModelSpecification.FileName);
             _modelFilePath = getModelFilePath();
             if (simulationSettings.PbkSimulationMethod != PbkSimulationMethod.Standard) {
@@ -62,9 +62,6 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalcula
                     integrator = $", method = '{PbkModelSpecification.IdIntegrator}' ";
                 }
             }
-
-            // Get nominal parameter values
-            var nominalParameterValues = getNominalParameterValues();
 
             // Get model inputs
             var modelInputs = PbkModelSpecification.Forcings;
@@ -129,7 +126,7 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalcula
                             .CreateExposureEvents(
                                 id.IndividualDayExposures,
                                 routes,
-                                Substance,
+                                PbkModelInstance.InputSubstance,
                                 generator
                             );
 
@@ -144,10 +141,9 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalcula
 
                         // If we have positive exposures, then run simulation
                         if (exposureEvents.Count > 0) {
-                            var parameters = drawParameters(
-                                nominalParameterValues,
-                                generator,
-                                SimulationSettings.UseParameterVariability
+                            var parameters = PbkModelInstance.DrawParameters(
+                                SimulationSettings.UseParameterVariability,
+                                generator
                             );
                             setPhysiologicalParameterValues(parameters, individual);
                             setStartingEvents(parameters);
@@ -218,26 +214,6 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalcula
             }
 
             return results;
-        }
-
-        private Dictionary<string, KineticModelInstanceParameter> getNominalParameterValues() {
-            // Get nominal input parameters
-            var result = PbkModelSpecification
-                .GetParameters()
-                .OrderBy(c => c.Order)
-                .ToDictionary(
-                    r => r.Id,
-                    r => {
-                        if (KineticModelInstance.KineticModelInstanceParameters.TryGetValue(r.Id, out var parameter)) {
-                            return parameter;
-                        } else if (!r.IsInternalParameter) {
-                            throw new Exception($"PBK model parameter {r.Id} not found in model instance {KineticModelInstance.IdModelInstance}");
-                        } else {
-                            return new KineticModelInstanceParameter() { Parameter = r.Id, Value = 0D };
-                        }
-                    }
-                );
-            return result;
         }
 
         protected virtual (List<double> timings, Dictionary<ExposureRoute, List<double>> dosesPerRoute) computeDoses(

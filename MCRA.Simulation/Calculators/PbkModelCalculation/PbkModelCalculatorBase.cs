@@ -1,8 +1,7 @@
-﻿using MCRA.Data.Compiled.Objects;
-using MCRA.General;
+﻿using MCRA.General;
 using MCRA.General.PbkModelDefinitions.PbkModelSpecifications;
 using MCRA.Simulation.Calculators.ExternalExposureCalculation;
-using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelParameterDistributionModels;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Simulation.Objects;
 using MCRA.Utils.ProgressReporting;
 using MCRA.Utils.Statistics;
@@ -11,9 +10,7 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation {
     public abstract class PbkModelCalculatorBase<T> : IPbkModelCalculator where T : IPbkModelSpecification {
 
         // Model instance
-        public KineticModelInstance KineticModelInstance { get; }
-        public Compound Substance => KineticModelInstance.InputSubstance;
-        public List<Compound> OutputSubstances => KineticModelInstance.Substances;
+        public IPbkModelInstance PbkModelInstance { get; }
 
         // Model definition
         public T PbkModelSpecification;
@@ -41,14 +38,14 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation {
         };
 
         public PbkModelCalculatorBase(
-            KineticModelInstance kineticModelInstance,
+            IPbkModelInstance modelInstance,
             PbkSimulationSettings simulationSettings,
             Dictionary<ExposureRoute, double> absorptionFactors
         ) {
-            KineticModelInstance = kineticModelInstance;
+            PbkModelInstance = modelInstance;
             SimulationSettings = simulationSettings;
             AbsorptionFactors = absorptionFactors;
-            if (kineticModelInstance.KineticModelDefinition is T value) {
+            if (modelInstance.KineticModelDefinition is T value) {
                 PbkModelSpecification = value;
             } else {
                 throw new Exception("Failed to instantiate PBK model calculator.");
@@ -98,32 +95,11 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation {
             ProgressState progressState
         );
 
-        /// <summary>
-        /// Returns a draw of the parameter values or nominal values
-        /// </summary>
-        protected virtual Dictionary<string, double> drawParameters(
-            IDictionary<string, KineticModelInstanceParameter> parameters,
-            IRandom random,
-            bool useParameterVariability
-        ) {
-            var drawn = new Dictionary<string, double>();
-            if (!useParameterVariability) {
-                drawn = parameters.ToDictionary(c => c.Key, c => c.Value.Value);
-            } else {
-                foreach (var parameter in parameters) {
-                    var model = PbkModelParameterDistributionModelFactory.Create(parameter.Value.DistributionType);
-                    model.Initialize(parameter.Value.Value, parameter.Value.CvVariability);
-                    drawn.Add(parameter.Key, model.Sample(random));
-                }
-            }
-            return drawn;
-        }
-
         protected void setPhysiologicalParameterValues(
             Dictionary<string, double> parametrisation,
             SimulatedIndividual individual
         ) {
-            var instanceParameters = KineticModelInstance.KineticModelInstanceParameters;
+            var nominalInstanceParameters = PbkModelInstance.GetNominalParameters();
 
             // Set BW
             if (!double.IsNaN(individual.BodyWeight) 
@@ -137,11 +113,11 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation {
                 // Set BSA
                 if (PbkModelSpecification.TryGetParameter(PbkModelParameterType.BodySurfaceArea, out var bsaParameter)
                     && !bsaParameter.IsInternalParameter) {
-                    if (instanceParameters.TryGetValue(bsaParameter.Id, out var bsaParameterValue)
-                        && instanceParameters.TryGetValue(bodyWeightParameter.Id, out var bwParameterValue)
+                    if (nominalInstanceParameters.TryGetValue(bsaParameter.Id, out var bsaParameterValue)
+                        && nominalInstanceParameters.TryGetValue(bodyWeightParameter.Id, out var bwParameterValue)
                     ) {
-                        var standardBSA = bsaParameterValue.Value;
-                        var standardBW = bwParameterValue.Value;
+                        var standardBSA = bsaParameterValue;
+                        var standardBW = bwParameterValue;
                         var allometricScaling = Math.Pow(standardBW / bodyWeight, 1 - 0.7);
                         parametrisation[bsaParameter.Id] = standardBSA / allometricScaling;
                     }
@@ -150,13 +126,12 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation {
 
             // Set age
             if (PbkModelSpecification.TryGetParameter(PbkModelParameterType.Age, out var ageParameter)
-                && !ageParameter.IsInternalParameter) {
-                // Get individual age
+                && !ageParameter.IsInternalParameter
+                && individual.Age.HasValue && !double.IsNaN(individual.Age.Value)
+            ) {
+                // If model has age parameter and individual has age, then set age parameter to individual age
                 // TODO: current code assumes age in same unit as kinetic model parameter
-                var age = individual.Age.HasValue && !double.IsNaN(individual.Age.Value)
-                    ? individual.Age.Value
-                    : GetFallbackParameterValue(instanceParameters, ageParameter.Id);
-                parametrisation[ageParameter.Id] = age;
+                parametrisation[ageParameter.Id] = individual.Age.Value;
             }
 
             // Set sex
@@ -165,11 +140,11 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation {
                 // TODO: implicit assumption of Female = 1, Male = 2 should become explicit
                 var sex = individual.Gender;
                 if (sex == GenderType.Undefined) {
-                    if (instanceParameters.TryGetValue(sexParameter.Id, out var paramValue)
-                        && !double.IsNaN(paramValue.Value)
+                    if (nominalInstanceParameters.TryGetValue(sexParameter.Id, out var paramValue)
+                        && !double.IsNaN(paramValue)
                     ) {
                         // Fallback on age from kinetic model parametrisation
-                        sex = (GenderType)paramValue.Value;
+                        sex = (GenderType)paramValue;
                     } else if (_modelParameters[sexParameter.Id].DefaultValue.HasValue) {
                         // Fallback on default age from kinetic model definition
                         sex = (GenderType)_modelParameters[sexParameter.Id].DefaultValue;
@@ -218,27 +193,6 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation {
                     };
                     parametrisation[ageInitParam.Id] = ageInit;
                 }
-            }
-        }
-
-        /// <summary>
-        /// Gets a (fallback) parameter value from either the model instance or the default value
-        /// of the model definition.
-        /// </summary>
-        private double GetFallbackParameterValue(
-            IDictionary<string, KineticModelInstanceParameter> instanceParameters,
-            string paramId
-        ) {
-            if (instanceParameters.TryGetValue(paramId, out var parameterValue)
-                && !double.IsNaN(parameterValue.Value)
-            ) {
-                // Fallback on value from PBK model parametrisation
-                return parameterValue.Value;
-            } else if (_modelParameters[paramId].DefaultValue.HasValue) {
-                // Fallback on default value from PBK model definition
-                return _modelParameters[paramId].DefaultValue.Value;
-            } else {
-                throw new Exception($"Cannot set required parameter age for PBK model [{PbkModelSpecification.Name}].");
             }
         }
 
@@ -362,9 +316,9 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation {
                 var parentCode = PbkModelSpecification.GetModelSubstances().FirstOrDefault(r => r.IsInput)?.Id;
                 foreach (var output in outputs) {
                     var substance = !string.IsNullOrEmpty(output.IdSubstance)
-                        ? KineticModelInstance.ModelSubstances
+                        ? PbkModelInstance.ModelSubstances
                             .FirstOrDefault(r => (r.SubstanceDefinition?.Id ?? parentCode) == output.IdSubstance)?.Substance
-                        : KineticModelInstance.Substances.FirstOrDefault();
+                        : PbkModelInstance.OutputSubstances.FirstOrDefault();
                     if (substance != null) {
                         var record = new TargetOutputMapping() {
                             OutputId = output.Id,

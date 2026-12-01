@@ -2,6 +2,7 @@
 using MCRA.General;
 using MCRA.Simulation.Calculators.KineticConversionCalculation;
 using MCRA.Simulation.Calculators.KineticConversionFactorModels;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Utils.ExtensionMethods;
 
 namespace MCRA.Simulation.OutputGeneration {
@@ -68,16 +69,20 @@ namespace MCRA.Simulation.OutputGeneration {
            ICollection<Compound> substances,
            ICollection<BiologicalMatrix> matrices,
            ICollection<IKineticConversionFactorModel> kineticConversionFactorModels,
-           ICollection<KineticModelInstance> kineticModelInstances
+           ICollection<IPbkModelInstance> kineticModelInstances
        ) {
             var kineticConversionModel = new Dictionary<(string, string),KineticConversionModelType>();
-            var kmInstances = kineticModelInstances?.Select(c => (c.InputSubstance, Matrices: c.KineticModelDefinition.GetOutputMatrices())).ToList() ?? [];
-            var kcfModels = kineticConversionFactorModels?.Select(c => (c.SubstanceFrom, Matrix: c.TargetFrom.BiologicalMatrix)).ToList() ?? [];
+            var kmInstances = kineticModelInstances?
+                .Select(c => (c.InputSubstance, Matrices: c.KineticModelDefinition.GetOutputMatrices()))
+                .ToList() ?? [];
+            var kcfModels = kineticConversionFactorModels?
+                .Select(c => (c.SubstanceFrom, Matrix: c.TargetFrom.BiologicalMatrix))
+                .ToList() ?? [];
             foreach (var substance in substances) {
                 foreach (var matrix in matrices) {
                     if (kmInstances.Where(c => c.InputSubstance == substance).SelectMany(c => c.Matrices).Contains(matrix)) {
                         kineticConversionModel[(substance.Code, matrix.GetShortDisplayName())] = KineticConversionModelType.PbkModel;
-                    } else if (kcfModels.Where(c => c.SubstanceFrom == substance).FirstOrDefault().Matrix == matrix) {
+                    } else if (kcfModels.FirstOrDefault(c => c.SubstanceFrom == substance).Matrix == matrix) {
                         kineticConversionModel[(substance.Code, matrix.GetShortDisplayName())] = KineticConversionModelType.ConversionFactorModel;
                     }
                 }

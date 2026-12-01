@@ -143,7 +143,7 @@ namespace MCRA.Simulation.Actions.KineticConversionFactors {
             var kcfResult = kcfCalculator
                 .ComputeFromPbk(
                     data.ActiveSubstances,
-                    data.KineticModelInstances,
+                    data.PbkModelInstances,
                     simulationSettings,
                     data.AbsorptionFactors,
                     externalExposureUnit,

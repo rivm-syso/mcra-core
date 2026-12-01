@@ -1,16 +1,16 @@
-﻿using MCRA.Data.Compiled.Objects;
-using MCRA.General;
+﻿using MCRA.General;
 using MCRA.Simulation.Calculators.PbkModelCalculation.ExposureEventsGeneration;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 
-namespace MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators.KarrerKineticModelCalculation {
+namespace MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators {
 
     public sealed class KarrerReImplementedKineticModelCalculator : DesolvePbkModelCalculator {
 
         public KarrerReImplementedKineticModelCalculator(
-            KineticModelInstance kineticModelInstance,
+            DesolvePbkModelInstance modelInstance,
             PbkSimulationSettings simulationSettings,
             Dictionary<ExposureRoute, double> absorptionFactors = null
-        ) : base(kineticModelInstance, simulationSettings, absorptionFactors) {
+        ) : base(modelInstance, simulationSettings, absorptionFactors) {
         }
 
         protected override(List<double> timings, Dictionary<ExposureRoute, List<double>> dosesPerRoute) computeDoses(

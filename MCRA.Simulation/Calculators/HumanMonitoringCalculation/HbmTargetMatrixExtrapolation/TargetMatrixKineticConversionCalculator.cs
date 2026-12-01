@@ -5,6 +5,7 @@ using MCRA.Simulation.Calculators.KineticConversionCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation;
 using MCRA.Simulation.Objects;
 using MCRA.Utils.Statistics;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 
 namespace MCRA.Simulation.Calculators.HumanMonitoringCalculation.KineticConversions {
 
@@ -39,7 +40,7 @@ namespace MCRA.Simulation.Calculators.HumanMonitoringCalculation.KineticConversi
         /// </summary>
         public TargetMatrixKineticConversionCalculator(
             ICollection<IKineticConversionFactorModel> kineticConversionFactors,
-            ICollection<KineticModelInstance> kineticModelInstances = null,
+            ICollection<IPbkModelInstance> pbkModelInstances = null,
             PbkSimulationSettings pbkSimulationSettings = null,
             ICollection<SimpleAbsorptionFactor> absorptionFactors = null
         ) {
@@ -50,14 +51,14 @@ namespace MCRA.Simulation.Calculators.HumanMonitoringCalculation.KineticConversi
                     c.TargetFrom,
                     c.TargetTo
                 ));
-            if (kineticModelInstances != null) {
+            if (pbkModelInstances != null) {
                 var kmcFactory = new KineticConversionCalculatorFactory(
-                    kineticModelInstances,
+                    pbkModelInstances,
                     absorptionFactors,
                     [_reverseDoseDefaultExposureRoute]
                 );
                 _kineticModelCalculators = kmcFactory.CreateHumanKineticModels(
-                    [.. kineticModelInstances.Select(r => r.InputSubstance)],
+                    [.. pbkModelInstances.Select(r => r.InputSubstance)],
                     pbkSimulationSettings
                 );
             }

@@ -179,7 +179,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
                 InterSpeciesFactorModels = FakeInterSpeciesFactorModelsGenerator
                     .Create(substances, [species], effect, random),
                 IntraSpeciesFactorModels = FakeIntraSpeciesFactorModelsGenerator.Create(substances),
-                KineticModelInstances = [],
+                PbkModelInstances = [],
                 SelectedPopulation = new Population { NominalBodyWeight = 70 }
             };
 
@@ -245,7 +245,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
                     .Create(substances, [species], effect, random),
                 IntraSpeciesFactorModels = FakeIntraSpeciesFactorModelsGenerator
                     .Create(substances),
-                KineticModelInstances = [],
+                PbkModelInstances = [],
                 SelectedPopulation = new Population { NominalBodyWeight = 70 },
                 KineticConversionFactorModels = kineticConversionFactorModels
             };
@@ -325,7 +325,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
                     .Create(substances, [species], effect, random),
                 IntraSpeciesFactorModels = FakeIntraSpeciesFactorModelsGenerator
                     .Create(substances),
-                KineticModelInstances = [],
+                PbkModelInstances = [],
                 KineticConversionFactorModels = [],
                 SelectedPopulation = new Population { NominalBodyWeight = 70 }
             };

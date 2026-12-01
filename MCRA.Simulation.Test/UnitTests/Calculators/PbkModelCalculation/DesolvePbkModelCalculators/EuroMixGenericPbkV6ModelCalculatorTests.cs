@@ -1,27 +1,25 @@
 ﻿using MCRA.Data.Compiled.Objects;
 using MCRA.General;
 using MCRA.Simulation.Calculators.PbkModelCalculation;
-using MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators.CosmosKineticModelCalculation;
+using MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 
 namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.DesolvePbkModelCalculators {
 
-    /// <summary>
-    /// KineticModelCalculation calculator
-    /// </summary>
     [TestClass]
     public class EuroMixGenericPbkV6ModelCalculatorTests : DesolvePbkModelCalculatorBaseTests {
 
-        protected override KineticModelInstance getDefaultInstance(params Compound[] substance) {
+        protected override IPbkModelInstance getDefaultInstance(params Compound[] substance) {
             var instance = createFakeModelInstance(substance.Single());
             return instance;
         }
 
         protected override IPbkModelCalculator createCalculator(
-            KineticModelInstance instance,
+            IPbkModelInstance instance,
             PbkSimulationSettings simulationSettings,
             Dictionary<ExposureRoute, double> absorptionFactors = null
         ) {
-            return new CosmosKineticModelCalculator(instance, simulationSettings, absorptionFactors);
+            return new DesolvePbkModelCalculator(instance as CosmosPbkModelInstance, simulationSettings, absorptionFactors);
         }
 
         protected override TargetUnit getDefaultInternalTarget() {
@@ -52,9 +50,7 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.Desolve
         /// Creates a COSMOS v6 model instance. Parameters are set according to the
         /// CompoundV model instance parameters from the EuroMix project.
         /// </summary>
-        /// <param name="compound"></param>
-        /// <returns></returns>
-        private static KineticModelInstance createFakeModelInstance(Compound substance) {
+        private static CosmosPbkModelInstance createFakeModelInstance(Compound substance) {
             var idModelDefinition = "EuroMix_Generic_PBTK_model_V6";
             var idModelInstance = $"{idModelDefinition}-{substance.Code}";
             var kineticModelParameters = new List<KineticModelInstanceParameter> {
@@ -258,7 +254,7 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.Desolve
                 KineticModelDefinition = modelDefinition,
                 IdTestSystem = "Human",
             };
-            return kineticModel;
+            return new CosmosPbkModelInstance(kineticModel);
         }
     }
 }

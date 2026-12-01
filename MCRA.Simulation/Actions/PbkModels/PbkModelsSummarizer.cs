@@ -2,6 +2,7 @@
 using MCRA.General;
 using MCRA.General.ModuleDefinitions.Settings;
 using MCRA.Simulation.Action;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Simulation.OutputGeneration;
 using MCRA.Utils.ExtensionMethods;
 
@@ -33,7 +34,7 @@ namespace MCRA.Simulation.Actions.PbkModels {
             var subHeader = header.AddSubSectionHeaderFor(section, ActionType.GetDisplayName(), order);
 
             if (outputSettings.ShouldSummarize(PbkModelsSections.PbkModelInstancesSection)
-                && (data.KineticModelInstances?.Count > 0)
+                && (data.PbkModelInstances?.Count > 0)
             ) {
                 summarizePbkModelInstances(
                     data,
@@ -43,10 +44,10 @@ namespace MCRA.Simulation.Actions.PbkModels {
             }
 
             if (outputSettings.ShouldSummarize(PbkModelsSections.PbkModelParametersSection)
-                && (data.KineticModelInstances?.Count > 0)
+                && (data.PbkModelInstances?.Count > 0)
             ) {
                 summarizePbkModelParameters(
-                    data.KineticModelInstances,
+                    data.PbkModelInstances,
                     subHeader,
                     order++
                 );
@@ -65,7 +66,7 @@ namespace MCRA.Simulation.Actions.PbkModels {
                 SectionLabel = getSectionLabel(PbkModelsSections.PbkModelInstancesSection)
             };
             var subHeader = header.AddSubSectionHeaderFor(section, "PBK model instances", order);
-            section.Summarize(data.KineticModelInstances);
+            section.Summarize(data.PbkModelInstances);
             subHeader.SaveSummarySection(section);
         }
 
@@ -73,7 +74,7 @@ namespace MCRA.Simulation.Actions.PbkModels {
         /// Substance independent parameters
         /// </summary>
         private void summarizePbkModelParameters(
-            ICollection<KineticModelInstance> kineticModelInstances,
+            ICollection<IPbkModelInstance> pbkModelInstances,
             SectionHeader header,
             int order
         ) {
@@ -81,7 +82,7 @@ namespace MCRA.Simulation.Actions.PbkModels {
                 SectionLabel = getSectionLabel(PbkModelsSections.PbkModelParametersSection)
             };
             var subHeader = header.AddSubSectionHeaderFor(section, "PBK model parameters", order);
-            section.Summarize(kineticModelInstances);
+            section.Summarize(pbkModelInstances);
             subHeader.SaveSummarySection(section);
         }
     }

@@ -43,7 +43,7 @@ namespace MCRA.Simulation.Test.UnitTests.OutputGeneration.ActionSummaries.Target
             var memberships = substances.ToDictionary(r => r, r => 1d);
             var targetUnit = TargetUnit.FromInternalDoseUnit(DoseUnit.ugPerL, BiologicalMatrix.Liver);
             var kineticConversionFactors = FakeAbsorptionFactorsGenerator.CreateAbsorptionFactors(substances, .1);
-            var kineticModelCalculators = FakeKineticModelsGenerator
+            var kineticModelCalculators = FakeKineticConversionCalculatorGenerator
                 .CreateAbsorptionFactorKineticModelCalculators(substances, kineticConversionFactors, targetUnit);
             var kineticConversionCalculatorProvider = new KineticConversionCalculatorProvider(kineticModelCalculators);
             var internalTargetExposuresCalculator = new InternalTargetExposuresCalculator(kineticConversionCalculatorProvider);
@@ -78,7 +78,7 @@ namespace MCRA.Simulation.Test.UnitTests.OutputGeneration.ActionSummaries.Target
             var targetUnit = TargetUnit.FromInternalDoseUnit(DoseUnit.ugPerL, BiologicalMatrix.Liver);
             var kineticConversionFactors = FakeAbsorptionFactorsGenerator
                 .CreateAbsorptionFactors(substances, routes, 1);
-            var kineticModelCalculators = FakeKineticModelsGenerator
+            var kineticModelCalculators = FakeKineticConversionCalculatorGenerator
                 .CreateAbsorptionFactorKineticModelCalculators(substances, kineticConversionFactors, targetUnit);
             var kineticConversionCalculatorProvider = new KineticConversionCalculatorProvider(kineticModelCalculators);
             var internalTargetExposuresCalculator = new InternalTargetExposuresCalculator(kineticConversionCalculatorProvider);

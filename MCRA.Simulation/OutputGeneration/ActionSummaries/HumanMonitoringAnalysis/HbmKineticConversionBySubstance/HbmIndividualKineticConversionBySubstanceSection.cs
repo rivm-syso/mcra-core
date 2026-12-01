@@ -1,6 +1,7 @@
 ﻿using MCRA.Data.Compiled.Objects;
 using MCRA.Simulation.Calculators.HumanMonitoringCalculation.HbmIndividualConcentrationCalculation;
 using MCRA.Simulation.Calculators.KineticConversionFactorModels;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 
 namespace MCRA.Simulation.OutputGeneration {
     public class HbmIndividualKineticConversionBySubstanceSection : HbmKineticConversionBySubstanceSectionBase {
@@ -10,10 +11,14 @@ namespace MCRA.Simulation.OutputGeneration {
             ICollection<HbmIndividualCollection> measuredCollections,
             ICollection<Compound> substances,
             ICollection<IKineticConversionFactorModel> kineticConversionFactorModels,
-            ICollection<KineticModelInstance> kineticModelInstances
+            ICollection<IPbkModelInstance> pbkModelInstances
         ) {
-            var kcfMatrices = kineticConversionFactorModels?.Select(c => c.TargetFrom.BiologicalMatrix).ToHashSet() ?? [];
-            var kmiMatrices = kineticModelInstances?.SelectMany(c => c.KineticModelDefinition.GetOutputMatrices()).ToHashSet() ?? [];
+            var kcfMatrices = kineticConversionFactorModels?
+                .Select(c => c.TargetFrom.BiologicalMatrix)
+                .ToHashSet() ?? [];
+            var kmiMatrices = pbkModelInstances?
+                .SelectMany(c => c.KineticModelDefinition.GetOutputMatrices())
+                .ToHashSet() ?? [];
             var matrices = kmiMatrices.Union(kcfMatrices).ToList();
 
             // For setting HbmConvertToSingleTargetMatrix = false, the converted collection also contains the original (measured) collection
@@ -48,7 +53,7 @@ namespace MCRA.Simulation.OutputGeneration {
                 substances,
                 measuredCollections.Select(c => c.Target.BiologicalMatrix).ToList(),
                 kineticConversionFactorModels,
-                kineticModelInstances
+                pbkModelInstances
             );
 
             // The measured targets are the targets for which we have measured concentrations (HBM),

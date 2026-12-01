@@ -319,7 +319,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
                     .Create(c, false)
                 ).ToList();
             var kineticModelInstances = new List<KineticModelInstance>();
-            var instance = FakeKineticModelsGenerator.CreatePbkModelInstance(substances.First());
+            var instance = FakePbkModelInstancesGenerator.CreateDesolvePbkModelInstance(substances.First());
 
             var data = new ActionData() {
                 ActiveSubstances = substances,
@@ -332,7 +332,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
                 NonDietaryExposureRoutes = nonDietaryExposureRoutes,
                 NonDietaryExposures = nonDietaryExposures,
                 SelectedPopulation = new Population { NominalBodyWeight = 70 },
-                KineticModelInstances = [instance]
+                PbkModelInstances = [instance]
             };
 
             var project = new ProjectDto();
@@ -396,7 +396,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
                     .Create(c, false)
                 ).ToList();
             var kineticModelInstances = new List<KineticModelInstance>();
-            var instance = FakeKineticModelsGenerator.CreatePbkModelInstance(substances.First());
+            var instance = FakePbkModelInstancesGenerator.CreateDesolvePbkModelInstance(substances.First());
 
             var data = new ActionData() {
                 ActiveSubstances = substances,
@@ -409,7 +409,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
                 NonDietaryExposureRoutes = nonDietaryExposureRoutes,
                 NonDietaryExposures = nonDietaryExposures,
                 SelectedPopulation = new Population { NominalBodyWeight = 70 },
-                KineticModelInstances = [instance]
+                PbkModelInstances = [instance]
             };
 
             var project = new ProjectDto();
@@ -475,7 +475,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
                     .Create(c, false)
                 ).ToList();
             var kineticModelInstances = new List<KineticModelInstance>();
-            var instance = FakeKineticModelsGenerator.CreatePbkModelInstance(substances.First());
+            var instance = FakePbkModelInstancesGenerator.CreateDesolvePbkModelInstance(substances.First());
 
             var data = new ActionData() {
                 ActiveSubstances = substances,
@@ -488,7 +488,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
                 NonDietaryExposureRoutes = nonDietaryExposureRoutes,
                 NonDietaryExposures = nonDietaryExposures,
                 SelectedPopulation = new Population { NominalBodyWeight = 70 },
-                KineticModelInstances = [instance]
+                PbkModelInstances = [instance]
             };
 
             var project = new ProjectDto();
@@ -554,7 +554,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
                     .Create(c, false)
                 ).ToList();
             var kineticModelInstances = new List<KineticModelInstance>();
-            var instance = FakeKineticModelsGenerator.CreatePbkModelInstance(substances.First());
+            var instance = FakePbkModelInstancesGenerator.CreateDesolvePbkModelInstance(substances.First());
 
             var data = new ActionData() {
                 ActiveSubstances = substances,
@@ -567,7 +567,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
                 NonDietaryExposureRoutes = nonDietaryExposureRoutes,
                 NonDietaryExposures = nonDietaryExposures,
                 SelectedPopulation = new Population { NominalBodyWeight = 70 },
-                KineticModelInstances = [instance]
+                PbkModelInstances = [instance]
             };
 
             var project = new ProjectDto();

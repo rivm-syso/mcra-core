@@ -594,7 +594,7 @@ namespace MCRA.Simulation.Actions.TargetExposures {
 
             // Create kinetic model calculators
             var kineticConversionCalculatorFactory = new KineticConversionCalculatorFactory(
-                data.KineticModelInstances,
+                data.PbkModelInstances,
                 data.KineticConversionFactorModels,
                 data.AbsorptionFactors,
                 ModuleConfig.TargetDoseLevelType,

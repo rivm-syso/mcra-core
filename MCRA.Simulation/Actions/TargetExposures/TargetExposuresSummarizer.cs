@@ -5,6 +5,7 @@ using MCRA.Simulation.Action;
 using MCRA.Simulation.Calculators.ExposureLevelsCalculation;
 using MCRA.Simulation.Calculators.ExternalExposureCalculation;
 using MCRA.Simulation.Calculators.KineticConversionCalculation;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Simulation.Calculators.Stratification;
 using MCRA.Simulation.Calculators.TargetExposuresCalculation.AggregateExposures;
 using MCRA.Simulation.OutputGeneration;
@@ -417,7 +418,7 @@ namespace MCRA.Simulation.Actions.TargetExposures {
             var memberships = data.MembershipProbabilities;
             var kineticConversionFactors = actionResult.KineticConversionFactorsByRouteSubstance;
             var substances = data.ActiveSubstances;
-            var kineticModelInstances = data.KineticModelInstances;
+            var kineticModelInstances = data.PbkModelInstances;
             var routes = data.ExposureRoutes;
             var nonDietaryExposureRoutes = data.NonDietaryExposureRoutes;
             var exposureType = _configuration.ExposureType;
@@ -2328,9 +2329,10 @@ namespace MCRA.Simulation.Actions.TargetExposures {
                 // Single substance
                 var substance = substances.First();
                 if (result.KineticConversionCalculators[substance] is PbkKineticConversionCalculator) {
+                    var pbkModelCalculator = result.KineticConversionCalculators[substance] as PbkKineticConversionCalculator;
                     summarizePbkModelTimeCourse(
                         data.ExposureRoutes,
-                        data.KineticModelInstances.Single(c => c.IsHumanModel && c.Substances.Contains(substance)),
+                        pbkModelCalculator.ModelInstance,
                         substance,
                         allTargetExposures,
                         data.TargetExposureUnit,
@@ -2353,7 +2355,7 @@ namespace MCRA.Simulation.Actions.TargetExposures {
                 foreach (var calculator in pbkModelCalculators) {
                     summarizePbkModelTimeCourse(
                         data.ExposureRoutes,
-                        calculator.KineticModelInstance,
+                        calculator.ModelInstance,
                         calculator.Substance,
                         allTargetExposures,
                         data.TargetExposureUnit,
@@ -2397,7 +2399,7 @@ namespace MCRA.Simulation.Actions.TargetExposures {
 
         private void summarizePbkModelTimeCourse(
             ICollection<ExposureRoute> routes,
-            KineticModelInstance kineticModelInstance,
+            IPbkModelInstance modelInstance,
             Compound substance,
             ICollection<AggregateIndividualExposureBase> targetExposures,
             TargetUnit targetUnit,
@@ -2419,7 +2421,7 @@ namespace MCRA.Simulation.Actions.TargetExposures {
                 .ToList();
 
             section.Summarize(
-                kineticModelInstance,
+                modelInstance,
                 selectedTargetExposures,
                 routes,
                 substance,

@@ -6,6 +6,7 @@ using MCRA.Simulation.Calculators.DietaryExposureCalculation.IndividualDietaryEx
 using MCRA.Simulation.Calculators.ExternalExposureCalculation;
 using MCRA.Simulation.Calculators.KineticConversionCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Simulation.Calculators.PbkModelCalculation.SbmlModelCalculation;
 using MCRA.Simulation.Objects;
 using MCRA.Simulation.Test.Mock.FakeDataGenerators;
@@ -27,7 +28,7 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.SbmlMod
             );
         }
 
-        protected override KineticModelInstance getDefaultInstance(params Compound[] substance) {
+        protected override IPbkModelInstance getDefaultInstance(params Compound[] substance) {
             var instance = createFakeModelInstance(substance.Single());
             return instance;
         }
@@ -39,7 +40,7 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.SbmlMod
         }
 
         protected override IPbkModelCalculator createCalculator(
-            KineticModelInstance instance,
+            IPbkModelInstance instance,
             PbkSimulationSettings simulationSettings,
             Dictionary<ExposureRoute, double> absorptionFactors
         ) {
@@ -287,7 +288,7 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.SbmlMod
             Assert.HasCount(10 * 24 + 1, targetExposurePattern.TargetExposuresPerTimeUnit);
         }
 
-        private KineticModelInstance createFakeModelInstance(
+        private IPbkModelInstance createFakeModelInstance(
             Compound substance
         ) {
             var modelDefinition = GetModelDefinition();
@@ -493,7 +494,8 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.SbmlMod
                 IdTestSystem = "Human",
                 IdModelDefinition = modelDefinition.Id,
             };
-            return instance;
+
+            return new PbkModelInstance(instance);
         }
     }
 }

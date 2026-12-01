@@ -1,8 +1,8 @@
-﻿using MCRA.Data.Compiled.Objects;
-using MCRA.General;
+﻿using MCRA.General;
 using MCRA.General.PbkModelDefinitions.PbkModelSpecifications.Sbml;
 using MCRA.Simulation.Calculators.ExternalExposureCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation.ExposureEventsGeneration;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Simulation.Objects;
 using MCRA.Utils.ExtensionMethods;
 using MCRA.Utils.ProgressReporting;
@@ -13,10 +13,10 @@ using MCRA.Utils.Statistics;
 namespace MCRA.Simulation.Calculators.PbkModelCalculation.SbmlModelCalculation {
     public sealed class SbmlPbkModelCalculator : PbkModelCalculatorBase<SbmlPbkModelSpecification> {
         public SbmlPbkModelCalculator(
-            KineticModelInstance kineticModelInstance,
+            IPbkModelInstance modelInstance,
             PbkSimulationSettings simulationSettings,
             Dictionary<ExposureRoute, double> absorptionFactors = null
-        ) : base(kineticModelInstance, simulationSettings, absorptionFactors) {
+        ) : base(modelInstance, simulationSettings, absorptionFactors) {
         }
 
         public override List<PbkSimulationOutput> calculate(
@@ -100,7 +100,12 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation.SbmlModelCalculation {
 
                 // Create exposure events
                 var exposureEvents = exposureEventsGenerator
-                    .CreateExposureEvents(ind.IndividualDayExposures, routes, Substance, generator)
+                    .CreateExposureEvents(
+                        ind.IndividualDayExposures,
+                        routes,
+                        PbkModelInstance.InputSubstance,
+                        generator
+                    )
                     .Select(r => toSbmlSimulationEvent(
                         r,
                         inputMappings,
@@ -110,12 +115,10 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation.SbmlModelCalculation {
                     .ToList();
 
                 // Create simulation parameters
-                var parameters = new Dictionary<string, double>();
-                foreach (var parameter in PbkModelSpecification.GetParameters()) {
-                    if (KineticModelInstance.KineticModelInstanceParameters.TryGetValue(parameter.Id, out var value)) {
-                        parameters.Add(parameter.Id, value.Value);
-                    }
-                }
+                var parameters = PbkModelInstance.DrawParameters(
+                    SimulationSettings.UseParameterVariability,
+                    generator
+                );
                 setPhysiologicalParameterValues(parameters, ind.Individual);
 
                 if (exposureEvents.Count > 0) {

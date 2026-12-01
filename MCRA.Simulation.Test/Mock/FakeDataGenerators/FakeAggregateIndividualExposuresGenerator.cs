@@ -54,7 +54,7 @@ namespace MCRA.Simulation.Test.Mock.FakeDataGenerators {
             var paths = FakeExposurePathGenerator
                 .Create(ExposureRoute.Oral, ExposureRoute.Dermal, ExposureRoute.Inhalation);
             var kineticConversionFactors = FakeAbsorptionFactorsGenerator.CreateAbsorptionFactors(substances, 1);
-            var kineticModelCalculators = FakeKineticModelsGenerator.CreateAbsorptionFactorKineticModelCalculators(
+            var kineticModelCalculators = FakeKineticConversionCalculatorGenerator.CreateAbsorptionFactorKineticModelCalculators(
                 substances,
                 kineticConversionFactors,
                 targetUnit

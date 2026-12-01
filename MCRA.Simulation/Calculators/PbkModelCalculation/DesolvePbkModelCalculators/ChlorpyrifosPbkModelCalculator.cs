@@ -1,15 +1,15 @@
-﻿using MCRA.Data.Compiled.Objects;
-using MCRA.General;
+﻿using MCRA.General;
 using MCRA.General.PbkModelDefinitions.PbkModelSpecifications.DeSolve;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 
-namespace MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators.ChlorpyrifosPbkModelCalculation {
+namespace MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators {
     public sealed class ChlorpyrifosPbkModelCalculator : DesolvePbkModelCalculator {
 
         public ChlorpyrifosPbkModelCalculator(
-            KineticModelInstance kineticModelInstance,
+            DesolvePbkModelInstance modelInstance,
             PbkSimulationSettings simulationSettings,
             Dictionary<ExposureRoute, double> absorptionFactors = null
-        ) : base(kineticModelInstance, simulationSettings, absorptionFactors) {
+        ) : base(modelInstance, simulationSettings, absorptionFactors) {
         }
 
         protected override double getRelativeCompartmentWeight(

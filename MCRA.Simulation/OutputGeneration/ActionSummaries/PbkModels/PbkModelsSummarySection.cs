@@ -1,4 +1,4 @@
-﻿using MCRA.Data.Compiled.Objects;
+﻿using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 
 namespace MCRA.Simulation.OutputGeneration {
 
@@ -11,26 +11,22 @@ namespace MCRA.Simulation.OutputGeneration {
         /// </summary>
         /// <param name="kineticModelInstances"></param>
         public void Summarize(
-            ICollection<KineticModelInstance> kineticModelInstances
+            ICollection<IPbkModelInstance> kineticModelInstances
         ) {
-            var humanModels = kineticModelInstances.Where(r => r.IsHumanModel).ToList();
+            var humanModels = kineticModelInstances.Where(r => r.IsHumanModel()).ToList();
             foreach (var model in humanModels) {
-                var inputSubstances = model.ModelSubstances?
-                    .Where(r => r.SubstanceDefinition?.IsInput ?? false)
-                    .Select(r => r.Substance)
-                    .ToList() ?? model.Substances;
                 var record = new PbkModelInstanceSummaryRecord() {
                     PbkModelInstanceName = model.Name,
-                    PbkModelInstanceCode = model.IdModelInstance,
+                    PbkModelInstanceCode = model.Id,
                     PbkModelDefinitionCode = model.KineticModelDefinition?.Id,
                     PbkModelDefinitionName = model.KineticModelDefinition?.Name,
-                    SubstanceCodes = model.Substances.Any()
-                        ? string.Join(", ", model.Substances.Select(c => c.Code)) : string.Empty,
-                    SubstanceNames = model.Substances.Any()
-                        ? string.Join(", ", model.Substances.Select(c => c.Name)) : string.Empty,
+                    SubstanceCodes = model.OutputSubstances.Any()
+                        ? string.Join(", ", model.OutputSubstances.Select(c => c.Code)) : string.Empty,
+                    SubstanceNames = model.OutputSubstances.Any()
+                        ? string.Join(", ", model.OutputSubstances.Select(c => c.Name)) : string.Empty,
                     Species = "Human",
-                    InputSubstanceCodes = string.Join(",", inputSubstances.Select(c => c.Code)),
-                    InputSubstanceNames = string.Join(",", inputSubstances.Select(c => c.Name))
+                    InputSubstanceCodes = model.InputSubstance.Code,
+                    InputSubstanceNames = model.InputSubstance.Name
                 };
                 Records.Add(record);
             }
