@@ -4,22 +4,22 @@ using OxyPlot;
 using OxyPlot.Series;
 
 namespace MCRA.Simulation.OutputGeneration {
-    public sealed class ConsumerProductExposuresTotalDistributionPieChartCreator : ReportPieChartCreatorBase {
+    public sealed class ConsumerProductExposuresContributionPieChartCreator : ReportPieChartCreatorBase {
 
-        private readonly ConsumerProductExposuresTotalDistributionSection _section;
-        private readonly List<ConsumerProductExposureRecord> _records;
+        private readonly string _sectionId;
+        private readonly List<ConsumerProductExposureContributionRecord> _records;
         private readonly bool _isUncertainty;
         private readonly int _counter;
 
-        public ConsumerProductExposuresTotalDistributionPieChartCreator(
-            ConsumerProductExposuresTotalDistributionSection section,
-            List<ConsumerProductExposureRecord> records,
+        public ConsumerProductExposuresContributionPieChartCreator(
+            string sectionId,
+            List<ConsumerProductExposureContributionRecord> records,
             bool isUncertainty,
             int counter = 0
         ) {
             Width = 500;
             Height = 350;
-            _section = section;
+            _sectionId = sectionId;
             _records = records;
             _isUncertainty = isUncertainty;
             _counter = counter;
@@ -28,7 +28,7 @@ namespace MCRA.Simulation.OutputGeneration {
         public override string ChartId {
             get {
                 var pictureId = "45142be4-4274-4869-8200-f8cde245c275";
-                return StringExtensions.CreateFingerprint(_section.SectionId + pictureId + _counter);
+                return StringExtensions.CreateFingerprint(_sectionId + pictureId + _counter);
             }
         }
 
@@ -54,7 +54,7 @@ namespace MCRA.Simulation.OutputGeneration {
         /// <returns></returns>
         private PlotModel create(List<PieSlice> pieSlices) {
             var noSlices = getNumberOfSlices(pieSlices);
-            var palette = CustomPalettes.GreenToneReverse(noSlices);
+            var palette = CustomPalettes.DistinctTone(noSlices);
             var plotModel = create(pieSlices, noSlices, palette);
             return plotModel;
         }

@@ -63,7 +63,8 @@ namespace MCRA.Simulation.OutputGeneration.Generic.ExternalExposures.ExposuresBy
                         .ToDictionary(
                             k => k,
                             k => BoxPlotRecords[k]
-                                .OrderBy(r => r.SubstanceName)
+                                .OrderByDescending(r => r.P90)
+                                .ThenBy(r => r.SubstanceName)
                                 .ToList()
                 ));
         }

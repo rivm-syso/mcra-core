@@ -93,5 +93,34 @@ namespace MCRA.Simulation.Calculators.ConsumerProductExposureCalculation {
                 .Any(r => r.IntakesPerSubstance.TryGetValue(route, out var ipcs)
                     && ipcs.Any(ipc => ipc.Compound == substance && ipc.Amount > 0));
         }
+
+        /// <summary>
+        /// Calculates the total exposure amount for a specified product, exposure route, and substance, optionally
+        /// normalized by body weight.
+        /// </summary>
+        public double GetExposure(
+            ConsumerProduct product,
+            ExposureRoute route,
+            Compound substance,
+            bool isPerPerson
+        ) {
+            var totalAmount = 0d;
+            foreach (var intakePerProduct in IntakesPerProduct) {
+                if (intakePerProduct.Product == product
+                    && intakePerProduct.IntakesPerSubstance.TryGetValue(route, out var intakes)) {
+                    foreach (var intake in intakes) {
+                        if (intake.Compound == substance) {
+                            totalAmount += intake.Amount;
+                        }
+                    }
+                }
+            }
+
+            if (totalAmount == 0d || isPerPerson) {
+                return totalAmount;
+            }
+
+            return totalAmount / SimulatedIndividual.BodyWeight;
+        }
     }
 }

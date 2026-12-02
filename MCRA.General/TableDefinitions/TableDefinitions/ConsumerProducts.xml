@@ -49,6 +49,8 @@
       <Aliases>
         <string>idGroup</string>
         <string>GroupId</string>
+        <string>ParentCode</string>
+        <string>idParent</string>
       </Aliases>
     </ColumnDefinition>
   </ColumnDefinitions>

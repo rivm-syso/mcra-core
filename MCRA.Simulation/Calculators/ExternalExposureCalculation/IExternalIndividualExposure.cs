@@ -17,7 +17,6 @@ namespace MCRA.Simulation.Calculators.ExternalExposureCalculation {
         bool HasPositives(ExposureRoute route, Compound substance);
 
         double GetExposure(ExposureRoute route, Compound substance, bool isPerPerson);
-
         double GetExposure(ExposurePath path, Compound substance, bool isPerPerson);
 
         List<IExternalIndividualDayExposure> ExternalIndividualDayExposures { get; set; }

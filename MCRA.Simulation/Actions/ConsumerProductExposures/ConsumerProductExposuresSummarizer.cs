@@ -6,9 +6,9 @@ using MCRA.Utils.ExtensionMethods;
 
 namespace MCRA.Simulation.Actions.ConsumerProductExposures {
     public enum ConsumerProductExposuresSections {
-        ConsumerProductExposuresByRouteSubstanceSection,
         ConsumerProductExposuresByRouteSection,
-        ConsumerProductExposuresByProductSection,
+        ConsumerProductExposuresByRouteSubstanceSection,
+        ConsumerProductExposuresByRouteProductSection,
         ConsumerProductExposuresDistributionSection,
     }
 
@@ -38,16 +38,6 @@ namespace MCRA.Simulation.Actions.ConsumerProductExposures {
             subHeader.Units = collectUnits(data);
             subHeader.SaveSummarySection(section);
 
-            // Exposures by exposure route and substance: contributions, summary and boxplot
-            if (outputSettings.ShouldSummarize(ConsumerProductExposuresSections.ConsumerProductExposuresByRouteSubstanceSection)) {
-                summarizeConsumerProductExposuresByRouteSubstance(
-                    actionResult,
-                    data,
-                    subHeader,
-                    order++
-                );
-            }
-
             // Exposures by route: contributions, summary and boxplot
             if (data.ActiveSubstances.Count > 0
                 && outputSettings.ShouldSummarize(ConsumerProductExposuresSections.ConsumerProductExposuresByRouteSection)
@@ -60,13 +50,36 @@ namespace MCRA.Simulation.Actions.ConsumerProductExposures {
                 );
             }
 
-            // Exposures by consumer products: contributions, summary and boxplot
-            if (outputSettings.ShouldSummarize(ConsumerProductExposuresSections.ConsumerProductExposuresByProductSection)) {
-                summarizeConsumerProducts(
+            // Exposures by exposure route and substance: contributions, summary and boxplot
+            if (outputSettings.ShouldSummarize(ConsumerProductExposuresSections.ConsumerProductExposuresByRouteSubstanceSection)) {
+                summarizeConsumerProductExposuresByRouteSubstance(
                     actionResult,
                     data,
                     subHeader,
                     order++
+                );
+            }
+
+            // Exposures by exposure product and route : contributions, summary and boxplot
+            if (outputSettings.ShouldSummarize(ConsumerProductExposuresSections.ConsumerProductExposuresByRouteProductSection)) {
+                var subSubHeader = subHeader.AddEmptySubSectionHeader(
+                    "Exposures by route and consumer product",
+                    order++
+                );
+
+                var subOrder = 0;
+                summarizeConsumerProductExposuresByRouteProduct(
+                    actionResult,
+                    data,
+                    subSubHeader,
+                    subOrder++
+                );
+
+                summarizeConsumerProductExposureContributionsByRouteProduct(
+                    actionResult,
+                    data,
+                    subSubHeader,
+                    subOrder++
                 );
             }
 
@@ -119,6 +132,29 @@ namespace MCRA.Simulation.Actions.ConsumerProductExposures {
                             _configuration.SelectedPercentiles,
                             _configuration.IsPerPerson,
                             data.ConsumerProductExposureUnit
+                        );
+                        subHeader.SaveSummarySection(section);
+                    }
+                }
+                {
+                    var subHeader = header.GetSubSectionHeader<ConsumerProductExposuresContributionSection>();
+                    if (subHeader != null) {
+                        var consumerProducts = actionResult.ConsumerProductIndividualExposures
+                            .SelectMany(c => c.IntakesPerProduct)
+                            .Select(c => c.Product)
+                            .ToHashSet();
+                        var section = subHeader.GetSummarySection() as ConsumerProductExposuresContributionSection;
+                        section.SummarizeUncertainty(
+                            consumerProducts,
+                            actionResult.ConsumerProductIndividualExposures,
+                            data.CorrectedRelativePotencyFactors,
+                            data.MembershipProbabilities,
+                            data.ActiveSubstances,
+                            _configuration.SelectedExposureRoutes,
+                            ExposureType.Chronic,
+                            _configuration.UncertaintyLowerBound,
+                            _configuration.UncertaintyUpperBound,
+                            _configuration.IsPerPerson
                         );
                         subHeader.SaveSummarySection(section);
                     }
@@ -218,18 +254,50 @@ namespace MCRA.Simulation.Actions.ConsumerProductExposures {
             );
         }
 
-        private void summarizeConsumerProducts(
+        /// <summary>
+        /// Consumer product exposures by product and route (boxplot and summary table).
+        /// </summary>
+        private void summarizeConsumerProductExposuresByRouteProduct(
+            ConsumerProductExposuresActionResult result,
+            ActionData data,
+            SectionHeader header,
+            int order
+        ) {
+            var section = new ConsumerProductExposuresByProductRouteSection() {
+                SectionLabel = getSectionLabel(ConsumerProductExposuresSections.ConsumerProductExposuresByRouteProductSection)
+            };
+            var subHeader = header.AddSubSectionHeaderFor(
+                section,
+                "Exposures",
+                order
+            );
+            var consumerProducts = result.ConsumerProductIndividualExposures
+                .SelectMany(c => c.IntakesPerProduct)
+                .Select(c => c.Product)
+                .ToHashSet();
+            section.Summarize(
+                result.ConsumerProductIndividualExposures,
+                _configuration.SelectedExposureRoutes,
+                consumerProducts,
+                data.ActiveSubstances,
+                data.CorrectedRelativePotencyFactors,
+                data.MembershipProbabilities,
+                _configuration.IsPerPerson,
+                data.ConsumerProductExposureUnit
+            );
+            subHeader.SaveSummarySection(section);
+        }
+
+        private void summarizeConsumerProductExposureContributionsByRouteProduct(
             ConsumerProductExposuresActionResult actionResult,
             ActionData data,
             SectionHeader header,
             int order
         ) {
-            var section = new ConsumerProductExposuresTotalDistributionSection() {
-                SectionLabel = getSectionLabel(ConsumerProductExposuresSections.ConsumerProductExposuresByProductSection)
-            };
+            var section = new ConsumerProductExposuresContributionSection();
             var subHeader = header.AddSubSectionHeaderFor(
-            section,
-                "Exposures per consumer product",
+                section,
+                "Contributions",
                 order
             );
             section.Summarize(
@@ -240,8 +308,6 @@ namespace MCRA.Simulation.Actions.ConsumerProductExposures {
                 data.ActiveSubstances,
                 _configuration.SelectedExposureRoutes,
                 ExposureType.Chronic,
-                _configuration.VariabilityLowerPercentage,
-                _configuration.VariabilityUpperPercentage,
                 _configuration.UncertaintyLowerBound,
                 _configuration.UncertaintyUpperBound,
                 _configuration.IsPerPerson
