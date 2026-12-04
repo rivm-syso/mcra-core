@@ -131,12 +131,12 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.EnvironmentalBurdenOfDiseas
                 SubgroupIntervalBound = SubgroupIntervalBoundType.RightInclusive
             };
             var erfModel = ExposureResponseModelBuilder.Create(erf);
-            var random = new McraRandomGenerator();
             Assert.AreEqual(6.01, erfModel.Compute(2, true));
             Assert.AreEqual(7.01, erfModel.Compute(2.5, true));
             Assert.AreEqual(5.01, erfModel.Compute(2, false));
             Assert.AreEqual(5.01, erfModel.Compute(2.5, false));
 
+            var random = new McraRandomGenerator(1);
             erfModel.ResampleExposureResponseFunction(random, false);
             Assert.IsGreaterThan(4, erfModel.Compute(2, false));
             Assert.IsGreaterThan(4, erfModel.Compute(2.5, false));
