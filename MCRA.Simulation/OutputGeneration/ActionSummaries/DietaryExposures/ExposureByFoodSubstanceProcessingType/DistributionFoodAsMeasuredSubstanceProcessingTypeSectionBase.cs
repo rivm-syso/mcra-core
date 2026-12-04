@@ -200,9 +200,12 @@ namespace MCRA.Simulation.OutputGeneration {
                 .ToList();
         }
 
-        protected void updateContributions(List<FoodAsMeasuredSubstanceProcessingTypeRecord> bootstrapRecords) {
+        protected void updateContributions(List<FoodAsMeasuredSubstanceProcessingTypeRecord> records) {
+            if (records.Count == 0) {
+                return;
+            }
             var recordsLookup = Records.ToDictionary(r => (r.FoodCode, r.SubstanceCode, r.ProcessingTypeCode));
-            foreach (var bootstrapRecord in bootstrapRecords) {
+            foreach (var bootstrapRecord in records) {
                 if (!recordsLookup.TryGetValue((bootstrapRecord.FoodCode, bootstrapRecord.SubstanceCode, bootstrapRecord.ProcessingTypeCode), out var r)) {
                     var contribution = bootstrapRecord.Contribution;
                     r = new FoodAsMeasuredSubstanceProcessingTypeRecord {

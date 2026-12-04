@@ -331,7 +331,7 @@ namespace MCRA.Simulation.OutputGeneration {
             return result;
         }
 
-        private static List<IGrouping<(Food Food, Compound Compound),(DietaryIndividualDayIntake IndividualDay, Food Food, Compound Compound, double Intake)>> collectFoodSubstanceIndividualDayIntakes(
+        private static List<IGrouping<(Food Food, Compound Compound), (DietaryIndividualDayIntake IndividualDay, Food Food, Compound Compound, double Intake)>> collectFoodSubstanceIndividualDayIntakes(
             ICollection<DietaryIndividualDayIntake> dietaryIndividualDayIntakes,
             CancellationToken cancelToken
         ) {
@@ -382,10 +382,13 @@ namespace MCRA.Simulation.OutputGeneration {
         /// Remaining records are the records found in the nominal run and NOT in de bootstrapped run.
         /// E.g. a nominal run with A, B and C; a bootstrapped run with A and D
         /// </summary>
-        /// <param name="distributionFoodCompoundRecords"></param>
-        protected void updateContributions(List<DistributionFoodCompoundRecord> distributionFoodCompoundRecords) {
+        /// <param name="records"></param>
+        protected void updateContributions(List<DistributionFoodCompoundRecord> records) {
+            if (records.Count == 0) {
+                return;
+            }
             foreach (var record in Records) {
-                var contribution = distributionFoodCompoundRecords
+                var contribution = records
                     .FirstOrDefault(c => c.CompoundCode == record.CompoundCode && c.FoodCode == record.FoodCode)?.Contribution * 100 ?? 0;
                 record.Contributions.Add(contribution);
             }

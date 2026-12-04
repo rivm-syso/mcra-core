@@ -73,23 +73,25 @@ namespace MCRA.Simulation.OutputGeneration.Views {
                     var counter = 0;
                     var panelBuilder = new HtmlTabPanelBuilder();
                     foreach (var results in resultsCollection) {
-                        var title = counter == 0
-                            ? "Main level"
-                            : $"Level {counter}";
-                        panelBuilder.AddPanel(
-                            id: $"level-{counter}",
-                            title: title,
-                            hoverText: $"Hierarchy level {counter}",
-                            content: ChartHelpers.Chart(
-                                $"TotalDistributionFoodAsMeasuredChart {counter}",
-                                Model,
-                                ViewBag,
-                                new TotalDistributionFoodAsMeasuredPieChartCreator(Model, results, isUncertainty, counter: counter),
-                                ChartFileType.Svg,
-                                true,
-                                $"Hierarchy level {counter}."
-                            ));
-                        counter++;
+                        if (results.Sum(c => c.Contribution) > 0) {
+                            var title = counter == 0
+                                ? "Main level"
+                                : $"Level {counter}";
+                            panelBuilder.AddPanel(
+                                id: $"level-{counter}",
+                                title: title,
+                                hoverText: $"Hierarchy level {counter}",
+                                content: ChartHelpers.Chart(
+                                    $"TotalDistributionFoodAsMeasuredChart {counter}",
+                                    Model,
+                                    ViewBag,
+                                    new TotalDistributionFoodAsMeasuredPieChartCreator(Model, results, isUncertainty, counter: counter),
+                                    ChartFileType.Svg,
+                                    true,
+                                    $"Hierarchy level {counter}."
+                                ));
+                            counter++;
+                        }
                     }
                     panelBuilder.RenderPanel(sb);
 

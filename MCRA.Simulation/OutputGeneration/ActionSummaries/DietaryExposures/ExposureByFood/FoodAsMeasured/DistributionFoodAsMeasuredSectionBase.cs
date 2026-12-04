@@ -576,17 +576,23 @@ namespace MCRA.Simulation.OutputGeneration {
             };
         }
 
-        private void updateContributions(List<DistributionFoodRecord> distributionFoodRecords) {
+        private void updateContributions(List<DistributionFoodRecord> records) {
+            if (records.Count == 0) {
+                return;
+            }
             foreach (var record in Records) {
-                var contribution = distributionFoodRecords
+                var contribution = records
                     .FirstOrDefault(c => c.FoodCode == record.FoodCode)?.Contribution * 100 ?? 0;
                 record.Contributions.Add(contribution);
             }
         }
 
-        private void updateContributionsHierarchicalNodes(List<DistributionFoodRecord> distributionFoodRecords) {
+        private void updateContributionsHierarchicalNodes(List<DistributionFoodRecord> records) {
+            if (records.Count == 0) {
+                return;
+            }
             foreach (var record in HierarchicalNodes) {
-                var contribution = distributionFoodRecords
+                var contribution = records
                     .FirstOrDefault(c => c.FoodCode == record.FoodCode)?.Contribution * 100 ?? 0;
                 record.Contributions.Add(contribution);
             }

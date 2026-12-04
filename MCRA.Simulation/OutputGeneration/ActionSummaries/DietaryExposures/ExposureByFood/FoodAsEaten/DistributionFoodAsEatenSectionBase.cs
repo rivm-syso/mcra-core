@@ -102,7 +102,7 @@ namespace MCRA.Simulation.OutputGeneration {
                 .Select(g => {
                     return (
                         IntakePerMassUnit: g.AggregateIntakesPerFood.Sum(ipf => ipf
-                            .Intake(relativePotencyFactors, membershipProbabilities)) 
+                            .Intake(relativePotencyFactors, membershipProbabilities))
                                 / (isPerPerson ? 1 : g.SimulatedIndividual.BodyWeight),
                         SamplingWeight: g.SimulatedIndividual.SamplingWeight);
                 })
@@ -112,7 +112,7 @@ namespace MCRA.Simulation.OutputGeneration {
                 .AsParallel()
                 .Select(c => (
                     IndividualSamplingWeight: c.SimulatedIndividual.SamplingWeight,
-                    IntakePerMassUnit: c.TotalOtherIntakesPerCompound(relativePotencyFactors, membershipProbabilities) 
+                    IntakePerMassUnit: c.TotalOtherIntakesPerCompound(relativePotencyFactors, membershipProbabilities)
                         / (isPerPerson ? 1 : c.SimulatedIndividual.BodyWeight),
                     DistinctCompounds: c.OtherIntakesPerCompound.Select(d => d.Compound).Distinct()
                 ))
@@ -240,7 +240,7 @@ namespace MCRA.Simulation.OutputGeneration {
                     SimulatedIndividualId: g.First().SimulatedIndividualId,
                     NumberOfDaysInSurvey: individualDayCountLookup[g.First().SimulatedIndividualId],
                     FoodAsEaten: g.Key.FoodAsEaten,
-                    IntakePerMassUnit: g.Sum(ipf => ipf.IntakePerFood.Intake(relativePotencyFactors, membershipProbabilities)) 
+                    IntakePerMassUnit: g.Sum(ipf => ipf.IntakePerFood.Intake(relativePotencyFactors, membershipProbabilities))
                         / (isPerPerson ? 1 : g.Key.DietaryIndividualDayIntake.SimulatedIndividual.BodyWeight),
                     SamplingWeight: g.Key.DietaryIndividualDayIntake.SimulatedIndividual.SamplingWeight,
                     DistinctCompounds: g.SelectMany(c => c.IntakePerFood.IntakesPerCompound).Select(c => c.Compound).Distinct()
@@ -450,7 +450,7 @@ namespace MCRA.Simulation.OutputGeneration {
                 .GroupBy(ipf => (ipf.DietaryIndividualDayIntake, ipf.IntakePerFood.FoodAsEaten))
                 .Select(g => (
                     FoodAsEaten: g.Key.FoodAsEaten,
-                    IntakePerMassUnit: g.Sum(ipf => ipf.IntakePerFood.Intake(relativePotencyFactors, membershipProbabilities)) 
+                    IntakePerMassUnit: g.Sum(ipf => ipf.IntakePerFood.Intake(relativePotencyFactors, membershipProbabilities))
                         / (isPerPerson ? 1 : g.Key.DietaryIndividualDayIntake.SimulatedIndividual.BodyWeight),
                     SamplingWeight: g.Key.DietaryIndividualDayIntake.SimulatedIndividual.SamplingWeight,
                     SimulatedIndividualDayId: g.Key.DietaryIndividualDayIntake.SimulatedIndividualDayId
@@ -486,7 +486,7 @@ namespace MCRA.Simulation.OutputGeneration {
             var allIntakeResults = dietaryIndividualDayIntakes
                 .AsParallel()
                 .Select(g => (
-                    IntakePerMassUnit: g.AggregateIntakesPerFood.Sum(ipf => 
+                    IntakePerMassUnit: g.AggregateIntakesPerFood.Sum(ipf =>
                         ipf.Intake(relativePotencyFactors, membershipProbabilities))
                         / (isPerPerson ? 1 : g.SimulatedIndividual.BodyWeight),
                     SamplingWeight: g.SimulatedIndividual.SamplingWeight
@@ -640,9 +640,12 @@ namespace MCRA.Simulation.OutputGeneration {
             return distributionFoodAsEatenRecords;
         }
 
-        protected void updateContributions(List<DistributionFoodRecord> distributionFoodAsEatenRecords) {
+        protected void updateContributions(List<DistributionFoodRecord> records) {
+            if (records.Count == 0) {
+                return;
+            }
             foreach (var record in Records) {
-                var contribution = distributionFoodAsEatenRecords
+                var contribution = records
                     .FirstOrDefault(c => c.FoodCode == record.FoodCode)?.Contribution * 100 ?? 0;
                 record.Contributions.Add(contribution);
             }

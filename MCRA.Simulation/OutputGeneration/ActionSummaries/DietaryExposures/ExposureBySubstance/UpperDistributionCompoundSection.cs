@@ -102,6 +102,9 @@ namespace MCRA.Simulation.OutputGeneration {
         ) {
             var upperIntakeCalculator = new UpperDietaryIntakeCalculator(exposureType);
             var upperIntakes = upperIntakeCalculator.GetUpperIntakes(dietaryIndividualDayIntakes, relativePotencyFactors, membershipProbabilities, percentageForUpperTail, isPerPerson);
+            if (upperIntakes.Count == 0) {
+                return;
+            }
             if (exposureType == ExposureType.Acute) {
                 var records = SummarizeUncertaintyAcute(upperIntakes, substances, relativePotencyFactors, membershipProbabilities, isPerPerson);
                 UpdateContributions(records);
