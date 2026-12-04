@@ -1,4 +1,5 @@
-﻿using MCRA.Utils.Numerics.Intervals;
+﻿using System.Globalization;
+using MCRA.Utils.Numerics.Intervals;
 
 namespace MCRA.Utils.Test.Numerics.Intervals {
     [TestClass]
@@ -251,6 +252,25 @@ namespace MCRA.Utils.Test.Numerics.Intervals {
         public void Interval_ToString_ShouldUseThreeSignificantDigits() {
             var interval = new Interval(12.3456, 78.9012, Closed, Open);
             Assert.AreEqual("[12.3 - 78.9)", interval.ToString());
+        }
+
+        [TestMethod]
+        [DataRow(12.3456, 78.9012, Closed, Open, "[12.3 - 78.9)")]
+        [DataRow(double.NaN, 78.9012, Closed, Closed, "<= 78.9")]
+        [DataRow(double.NaN, 78.9012, Closed, Open, "< 78.9")]
+        [DataRow(12.3456, double.NaN, Closed, Open, ">= 12.3")]
+        [DataRow(12.3456, double.NaN, Open, Open, "> 12.3")]
+        public void Interval_ToString_ShouldUseInvariantCulture(
+            double lower, double upper, BoundType left, BoundType right, string expected
+        ) {
+            var originalCulture = CultureInfo.CurrentCulture;
+            try {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("nl-NL");
+                Assert.AreEqual(expected, new Interval(lower, upper, left, right).ToString());
+                Assert.AreEqual("< 78.9", new ZeroOpenInterval(0, 78.9012, Closed, Open).ToString());
+            } finally {
+                CultureInfo.CurrentCulture = originalCulture;
+            }
         }
 
         [TestMethod]

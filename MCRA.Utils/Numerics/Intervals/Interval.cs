@@ -1,4 +1,6 @@
-﻿namespace MCRA.Utils.Numerics.Intervals {
+﻿using System.Globalization;
+
+namespace MCRA.Utils.Numerics.Intervals {
     public class Interval(double lower, double upper, BoundType leftBoundType, BoundType rightBoundType) {
 
         public double Lower { get; set; } = lower;
@@ -33,17 +35,19 @@
             var leftClosed = LeftBoundType == BoundType.Closed;
             var rightClosed = RightBoundType == BoundType.Closed;
             var noLower = HasNoLower || (PrintZeroLowerAsOpen && Lower == 0D);
+            var lower = Lower.ToString("G3", CultureInfo.InvariantCulture);
+            var upper = Upper.ToString("G3", CultureInfo.InvariantCulture);
 
             return noLower
                     ? rightClosed
-                    ? $"<= {Upper:G3}"
-                    : $"< {Upper:G3}"
+                    ? $"<= {upper}"
+                    : $"< {upper}"
                 : HasNoUpper
                     ? leftClosed
-                        ? $">= {Lower:G3}"
-                        : $"> {Lower:G3}"
-                    : $"{(leftClosed ? "[" : "(")}{Lower:G3} - " +
-                        $"{Upper:G3}{(rightClosed ? "]" : ")")}";
+                        ? $">= {lower}"
+                        : $"> {lower}"
+                    : $"{(leftClosed ? "[" : "(")}{lower} - " +
+                        $"{upper}{(rightClosed ? "]" : ")")}";
         }
     }
 }
