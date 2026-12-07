@@ -1529,8 +1529,17 @@ namespace MCRA.Simulation.Actions.Risks {
                     var ageStratifier = new AgeStratifier([.. _configuration.AgeStratificationBoundaries]);
                     outputStratifiers.Add(ageStratifier);
                 }
-                if (result.IndividualRisks.Any(r => r.SimulatedIndividual.Timepoint != null)) {
-                    var timepoints = result.IndividualRisks.Select(r => r.SimulatedIndividual.Timepoint).Distinct().ToList();
+            }
+            if (result.IndividualRisks?.Any(r => r.SimulatedIndividual.Timepoint != null) ?? false) {
+                var timepoints = result.IndividualRisks.Select(r => r.SimulatedIndividual.Timepoint).ToHashSet();
+                var timepointStratifier = new TimepointStratifier(timepoints);
+                outputStratifiers.Add(timepointStratifier);
+            } else if (result.IndividualEffectsBySubstanceCollections.Count() > 0) {
+                var timepoints = result.IndividualEffectsBySubstanceCollections.First()
+                    .IndividualEffects.Values.FirstOrDefault()?
+                    .Select(c => c.SimulatedIndividual.Timepoint)
+                    .ToHashSet() ?? [];
+                if (timepoints.Any()) {
                     var timepointStratifier = new TimepointStratifier(timepoints);
                     outputStratifiers.Add(timepointStratifier);
                 }
