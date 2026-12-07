@@ -53,7 +53,7 @@ namespace MCRA.Data.Management.DataTemplateGeneration {
             readmeText = readmeText
                 .Replace("[TableGroupId]", tableGroup.Id.ToLower())
                 .Replace("[TableGroup]", tableGroup.Name.ToLower())
-                .Replace("[ModuleId]", module.Id.SplitCamelCase())
+                .Replace("[ModuleId]", module.Name.Replace(" ", "-").ToLower())
                 .Replace("[ModuleClassId]", moduleClass)
                 .Replace("[McraVersion]", $"{GitVersion.Major}.{GitVersion.Minor}.{GitVersion.Patch}");
 
