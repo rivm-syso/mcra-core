@@ -114,8 +114,8 @@
       <Name>Benchmark dose lower confidence limit</Name>
       <ShortName>BMDL</ShortName>
       <Aliases>
-        <Alias>Bmdl1</Alias>
-        <Alias>BMDL1</Alias>
+        <Alias>Bmdl</Alias>
+        <Alias>BMDL</Alias>
       </Aliases>
     </Unit>
     <Unit>
