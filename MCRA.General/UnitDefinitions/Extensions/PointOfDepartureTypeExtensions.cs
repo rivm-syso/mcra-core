@@ -11,8 +11,10 @@
                 PointOfDepartureType.Loael => PotencyOrigin.Loael,
                 PointOfDepartureType.Noel => PotencyOrigin.Noel,
                 PointOfDepartureType.Ld50 => PotencyOrigin.Ld50,
+                PointOfDepartureType.Bmdl => PotencyOrigin.Bmdl,
                 PointOfDepartureType.Bmdl01 => PotencyOrigin.Bmdl01,
                 PointOfDepartureType.Bmdl10 => PotencyOrigin.Bmdl10,
+
                 _ => PotencyOrigin.Unknown,
             };
         }
@@ -32,6 +34,7 @@
                 HazardCharacterisationType.Noel => PotencyOrigin.Noel,
                 HazardCharacterisationType.Tdi => PotencyOrigin.Tdi,
                 HazardCharacterisationType.Twi => PotencyOrigin.Twi,
+                HazardCharacterisationType.Bmdl => PotencyOrigin.Bmdl,
                 HazardCharacterisationType.Bmdl01 => PotencyOrigin.Bmdl01,
                 HazardCharacterisationType.Bmdl10 => PotencyOrigin.Bmdl10,
                 HazardCharacterisationType.Hbmgv => PotencyOrigin.Hbmgv,

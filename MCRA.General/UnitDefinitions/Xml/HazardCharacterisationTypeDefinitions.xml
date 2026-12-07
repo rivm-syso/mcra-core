@@ -109,6 +109,16 @@
       </Aliases>
     </Unit>
     <Unit>
+      <Id>Bmdl</Id>
+      <EnumValue>13</EnumValue>
+      <Name>Benchmark dose lower confidence limit</Name>
+      <ShortName>BMDL</ShortName>
+      <Aliases>
+        <Alias>Bmdl1</Alias>
+        <Alias>BMDL1</Alias>
+      </Aliases>
+    </Unit>
+    <Unit>
       <Id>Hbmgv</Id>
       <EnumValue>11</EnumValue>
       <Name>Human biomonitoring guidance values</Name>

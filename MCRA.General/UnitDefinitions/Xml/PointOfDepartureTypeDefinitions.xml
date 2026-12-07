@@ -70,5 +70,14 @@
         <Alias>BMDL10</Alias>
       </Aliases>
     </Unit>
+    <Unit>
+      <Id>Bmdl</Id>
+      <Name>Benchmark dose lower confidence limit (BMDL) </Name>
+      <ShortName>BMDL</ShortName>
+      <Aliases>
+        <Alias>Bmdl</Alias>
+        <Alias>BMDL</Alias>
+      </Aliases>
+    </Unit>
   </Units>
 </UnitDefinition>

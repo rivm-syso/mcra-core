@@ -199,6 +199,8 @@ namespace MCRA.General {
         [Display(Name = "Human biomonitoring guidance values", ShortName = "HBMGV")]
         [Description("Human biomonitoring guidance values")]
         Hbmgv = 18,
+        [Display(Name = "Benchmark dose lower confidence limit", ShortName = "BMDL")]
+        Bmdl = 19,
     }
 
     /// <summary>
