@@ -25,6 +25,9 @@ namespace MCRA.Data.Management.DataTemplateGeneration {
     /// <param name="targetFileName"></param>
     public class DatasetTemplateGeneratorBase(string targetFileName) : IDatasetTemplateGenerator {
 
+        public const string McraVersionString = $"{GitVersion.Major}.{GitVersion.Minor}.{GitVersion.Patch}";
+        public const string McraDocBaseUrl = $"https://mcra.rivm.nl/documentation/{McraVersionString}";
+
         protected readonly string _targetFileName = targetFileName;
 
         /// <summary>
@@ -47,17 +50,24 @@ namespace MCRA.Data.Management.DataTemplateGeneration {
 
             //replace tags in the text
             var tableGroup = McraTableDefinitions.Instance.DataGroupDefinitions[sourceTableGroup];
-            var module = McraModuleDefinitions.Instance.ModuleDefinitionsByTableGroup[sourceTableGroup];
-            var moduleClass = McraModuleDefinitions.Instance.GetActionClass(module.ActionType).SplitCamelCase();
+            var dataFormatsUrl = getDataFormatsHyperLink(sourceTableGroup);
             //split based on capitalization of name
             readmeText = readmeText
-                .Replace("[TableGroupId]", tableGroup.Id.ToLower())
-                .Replace("[TableGroup]", tableGroup.Name.ToLower())
-                .Replace("[ModuleId]", module.Name.Replace(" ", "-").ToLower())
-                .Replace("[ModuleClassId]", moduleClass)
-                .Replace("[McraVersion]", $"{GitVersion.Major}.{GitVersion.Minor}.{GitVersion.Patch}");
+                .Replace("[TableGroup]", tableGroup.Name)
+                .Replace("[McraDocBaseUrl]", McraDocBaseUrl)
+                .Replace("[McraDataFormatsUrl]", dataFormatsUrl);
 
             return readmeText;
+        }
+
+        public static string getDataFormatsHyperLink(SourceTableGroup sourceTableGroup) {
+            var modDefsDict = McraModuleDefinitions.Instance.ModuleDefinitionsByTableGroup;
+            if (modDefsDict.TryGetValue(sourceTableGroup, out var module)) {
+                var moduleClass = McraModuleDefinitions.Instance.GetActionClass(module.ActionType).SplitCamelCase();
+                var moduleTitle = module.Name.Replace(" ", "-").ToLower();
+                return $"{McraDocBaseUrl}/modules/{moduleClass}-modules/{moduleTitle}/{moduleTitle}-data-formats.html";
+            }
+            return McraDocBaseUrl;
         }
     }
 }
