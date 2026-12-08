@@ -1534,10 +1534,11 @@ namespace MCRA.Simulation.Actions.Risks {
                 var timepoints = result.IndividualRisks.Select(r => r.SimulatedIndividual.Timepoint).ToHashSet();
                 var timepointStratifier = new TimepointStratifier(timepoints);
                 outputStratifiers.Add(timepointStratifier);
-            } else if (result.IndividualEffectsBySubstanceCollections.Count() > 0) {
+            } else if (result.IndividualEffectsBySubstanceCollections?.Count > 0) {
                 var timepoints = result.IndividualEffectsBySubstanceCollections.First()
                     .IndividualEffects.Values.FirstOrDefault()?
                     .Select(c => c.SimulatedIndividual.Timepoint)
+                    .Where(r => r != null)
                     .ToHashSet() ?? [];
                 if (timepoints.Any()) {
                     var timepointStratifier = new TimepointStratifier(timepoints);
