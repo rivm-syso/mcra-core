@@ -53,6 +53,7 @@ namespace MCRA.Data.Management.Test.UnitTests.DataTemplateGeneration {
         private static readonly HttpClient _httpClient = new();
 
         [TestMethod]
+        [TestCategory("Sandbox Tests")]
         public async Task DocLinkGeneratedDataFormatsUrlTest() {
             var errors = new List<string>();
 
