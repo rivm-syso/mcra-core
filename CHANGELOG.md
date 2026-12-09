@@ -1,5 +1,23 @@
 # Change Log
 
+## Version 10.3.6 (2026-12-09)
+
+### Added
+
+- Add cancellation and progress report to long running sbml roadrunner calculation (#2548)
+- Update consumer exposures module to summarize exposures and contributions by product by route (#2561)
+- Option for using bin average exposure in ebd calculations (#2563)
+- Add BMDL as PoD type
+- Implement time point stratification in HBM analysis and use thereof in risks
+
+### Fixed
+
+- HBM concentrations data download from documentation has incorrect link in read me (#2535)
+- EFSA SRA output: contributions risk drivers table do not match pie chart (#2574)
+- Correct aliases of BMDL hazard characterisation type definition
+- Correct creation of timepoints stratifier to account for cases in which no timepoints are available
+- Set timepoints (and also when cumulative is not set, e.g. for substances)
+
 ## Version 10.3.5 (2026-11-27)
 
 ### Added
