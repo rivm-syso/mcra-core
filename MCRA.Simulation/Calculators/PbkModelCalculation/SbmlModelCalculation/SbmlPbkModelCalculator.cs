@@ -151,10 +151,12 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation.SbmlModelCalculation {
                 .ToDictionary(r => r.JobId);
 
             // Process simulation outputs
+            var inputsLookup = simulationInputs.ToDictionary(r => r.JobId);
             var results = new List<PbkSimulationOutput>(simulationInputs.Count);
             for (int i = 0; i < externalIndividualExposures.Count; i++) {
                 var ind = externalIndividualExposures.ElementAt(i);
                 var jobId = i.ToString();
+                inputsLookup.TryGetValue(jobId, out var simulationInput);
                 var simulationOutput = outputs.TryGetValue(jobId, out var jobResult)
                     ? new SimulationOutput {
                         Time = jobResult.Result.Time,
@@ -166,6 +168,7 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation.SbmlModelCalculation {
                 var pbkSimulationOutput = collectPbkSimulationResults(
                     outputMappings,
                     ind.Individual,
+                    simulationInput?.Parameters,
                     simulationOutput,
                     1D / stepsPerDay
                 );

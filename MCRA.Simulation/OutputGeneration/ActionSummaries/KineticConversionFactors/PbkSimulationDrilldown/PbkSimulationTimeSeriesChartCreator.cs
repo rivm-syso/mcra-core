@@ -8,30 +8,34 @@ namespace MCRA.Simulation.OutputGeneration {
     public class PbkSimulationTimeSeriesChartCreator : ReportLineChartCreatorBase {
 
         private readonly PbkSimulationDrilldownSection _section;
-        private readonly PbkSimulationDrilldownRecord _record;
+        private readonly PbkSimulationDrilldownRecord _drilldownRecord;
+        private readonly PbkEndpointTimeSeriesRecord _timeSeriesRecord;
 
         public PbkSimulationTimeSeriesChartCreator(
             PbkSimulationDrilldownSection section,
-            PbkSimulationDrilldownRecord record
+            PbkSimulationDrilldownRecord drilldownRecord,
+            PbkEndpointTimeSeriesRecord timeSeriesRecord
         ) {
             Width = 350;
             Height = 250;
             _section = section;
-            _record = record;
+            _drilldownRecord = drilldownRecord;
+            _timeSeriesRecord = timeSeriesRecord;
         }
 
-        public override string Title => $"PBK simulation output {_record.EndpointName}";
+        public override string Title => $"PBK simulation output {_timeSeriesRecord.EndpointName}";
 
         public override string ChartId {
             get {
                 var pictureId = "CBA6F071-B26F-4518-9F78-F72627270860";
-                return StringExtensions.CreateFingerprint(_section.SectionId + pictureId + _record.SimulationId + _record.EndpointCode);
+                return StringExtensions.CreateFingerprint(_section.SectionId + pictureId + _drilldownRecord.SimulationId + _timeSeriesRecord.EndpointCode);
             }
         }
 
         public override PlotModel Create() {
             var plotModel = createPlotModel(
-                _record,
+                _drilldownRecord,
+                _timeSeriesRecord,
                 _section.IsLifetime,
                 _section.NumberOfDaysSkipped
             );
@@ -39,16 +43,17 @@ namespace MCRA.Simulation.OutputGeneration {
         }
 
         private static PlotModel createPlotModel(
-            PbkSimulationDrilldownRecord record,
+            PbkSimulationDrilldownRecord drilldownRecord,
+            PbkEndpointTimeSeriesRecord timeSeriesRecord,
             bool isLifetime,
             int numberOfDaysSkipped
         ) {
             var plotModel = createDefaultPlotModel();
 
             var xValues = isLifetime
-                ? record.OutputTimeSeries.Select(r => r.Time / 365D).ToList()
-                : record.OutputTimeSeries.Select(r => r.Time).ToList();
-            var yValues = record.OutputTimeSeries.Select(r => r.Value).ToList();
+                ? timeSeriesRecord.OutputTimeSeries.Select(r => r.Time / 365D).ToList()
+                : timeSeriesRecord.OutputTimeSeries.Select(r => r.Time).ToList();
+            var yValues = timeSeriesRecord.OutputTimeSeries.Select(r => r.Value).ToList();
 
             // Time axis
             var xAxis = new LinearAxis() {
@@ -59,7 +64,7 @@ namespace MCRA.Simulation.OutputGeneration {
             plotModel.Axes.Add(xAxis);
 
             // Y-axis
-            var ytitle = $"{record.EndpointName} ({record.EndpointUnit})";
+            var ytitle = $"{timeSeriesRecord.EndpointName} ({timeSeriesRecord.EndpointUnit})";
             var verticalAxis = createLinearAxis(ytitle);
             verticalAxis.Maximum = yValues.DefaultIfEmpty(1).Max() * 1.05;
             verticalAxis.Minimum = 0;

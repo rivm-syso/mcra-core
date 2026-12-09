@@ -9,19 +9,19 @@ namespace MCRA.Simulation.OutputGeneration.Views {
         public override void RenderSectionHtml(StringBuilder sb) {
             var targetPanelBuilder = new HtmlTabPanelBuilder();
             {
-                var recordsGrouped = Model.Records
-                    .GroupBy(r => (r.SimulationId, r.DoseRoute, r.SubstanceCode));
-                foreach (var group in recordsGrouped) {
-                    var groupKey = $"{group.Key.SubstanceCode}_{group.Key.DoseRoute}_{group.Key.SimulationId}";
-                    var groupName = $"{group.First().SubstanceName} - {group.Key.DoseRoute} (#{group.Key.SimulationId})";
-                    var records = group.OrderBy(r => r.EndpointName).ToList();
+                foreach (var drilldownRecord in Model.Records) {
+                    var recordsGrouped = Model.Records
+                        .GroupBy(r => (r.SimulationId, r.DoseRoute, r.SubstanceCode));
+                    var groupKey = $"{drilldownRecord.SubstanceCode}_{drilldownRecord.DoseRoute}_{drilldownRecord.SimulationId}";
+                    var groupName = $"{drilldownRecord.SubstanceName} - {drilldownRecord.DoseRoute} (#{drilldownRecord.SimulationId})";
+                    var records = drilldownRecord.EndpointTimeSeries.OrderBy(r => r.EndpointName).ToList();
                     var tabSb = new StringBuilder();
-                    tabSb.AppendDescriptionParagraph($"PBK simulation output {group.First().SubstanceName}. {group.Key.DoseRoute} dosing of {group.First().Dose:G3} {Model.DoseUnit}.");
+                    tabSb.AppendDescriptionParagraph($"PBK simulation output {drilldownRecord.SubstanceName}. {drilldownRecord.DoseRoute} dosing of {drilldownRecord.Dose:G3} {Model.DoseUnit}.");
                     tabSb.Append("<div class=\"figure-container\">");
-                    foreach (var record in records) {
-                        var chartCreator = new PbkSimulationTimeSeriesChartCreator(Model, record);
+                    foreach (var timeSeriesRecord in records) {
+                        var chartCreator = new PbkSimulationTimeSeriesChartCreator(Model, drilldownRecord, timeSeriesRecord);
                         tabSb.AppendChart(
-                            $"PbkSimulationTimeSeriesChart_{groupKey}_{record.EndpointCode}",
+                            $"PbkSimulationTimeSeriesChart_{groupKey}_{timeSeriesRecord.EndpointCode}",
                             chartCreator: chartCreator,
                             //caption: chartCreator.Title,
                             fileType: ChartFileType.Svg,
@@ -31,6 +31,14 @@ namespace MCRA.Simulation.OutputGeneration.Views {
                         );
                     }
                     tabSb.Append("</div>");
+                    tabSb.AppendTable(
+                        Model,
+                        drilldownRecord.Parameters,
+                        $"PbkSimulationParameters_{groupKey}",
+                        ViewBag,
+                        caption: "Simulation specific parameter values.",
+                        saveCsv: true
+                    );
                     targetPanelBuilder.AddPanel(
                         id: $"PbkSimulationDrilldownTab_{groupKey}",
                         title: $"{groupName}",

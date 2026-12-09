@@ -1,6 +1,7 @@
 ﻿using MCRA.Data.Compiled.Objects;
 using MCRA.General;
 using MCRA.Simulation.Calculators.PbkModelCalculation;
+using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 
 namespace MCRA.Simulation.Calculators.KineticConversionFactorModels.KineticConversionFactorModelCalculation {
     public class KineticConversionFactorCalculationResult {
@@ -10,6 +11,8 @@ namespace MCRA.Simulation.Calculators.KineticConversionFactorModels.KineticConve
         public Compound Substance { get; set; }
 
         public ExposureUnitTriple ExposureUnit { get; set; }
+
+        public IPbkModelInstance PbkModelInstance { get; set; }
 
         public List<(double Dose, PbkSimulationOutput SimulationOutput)> PbkSimulationOutputs { get; set; }
 

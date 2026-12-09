@@ -1,4 +1,5 @@
-﻿using MCRA.General;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using MCRA.General;
 using MCRA.General.PbkModelDefinitions.PbkModelSpecifications;
 using MCRA.Simulation.Calculators.ExternalExposureCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
@@ -341,6 +342,7 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation {
         protected PbkSimulationOutput collectPbkSimulationResults(
             List<TargetOutputMapping> outputMappings,
             SimulatedIndividual individual,
+            Dictionary<string, double> parameterValues,
             SimulationOutput simulationOutput,
             double stepLength
         ) {
@@ -394,6 +396,7 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation {
 
             var result = new PbkSimulationOutput() {
                 SimulatedIndividual = individual,
+                ModelParameterValues = parameterValues,
                 SubstanceTargetLevelTimeSeries = resultTimeSeries
             };
 

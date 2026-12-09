@@ -1,4 +1,6 @@
-﻿using MCRA.General;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using MCRA.Data.Compiled.Objects;
+using MCRA.General;
 using MCRA.Simulation.Calculators.KineticConversionFactorModels.KineticConversionFactorModelCalculation;
 using static MCRA.General.TargetUnit;
 
@@ -20,34 +22,46 @@ namespace MCRA.Simulation.OutputGeneration {
             int limit
         ) {
             var ix = 0;
-            var records = new List<PbkSimulationDrilldownRecord>();
+            var drilldownRecords = new List<PbkSimulationDrilldownRecord>();
             var selectedDrilldownRecords = resultRecord.PbkSimulationOutputs
                 .OrderByDescending(r => r.Dose)
                 .Take(limit)
                 .ToList();
+            var parameterDefinitions = resultRecord.PbkModelInstance.KineticModelDefinition
+                .GetParameters()
+                .ToDictionary(r => r.Id, StringComparer.OrdinalIgnoreCase);
+            var instanceParams = resultRecord.PbkModelInstance.DrawParameters(false, null);
             foreach (var output in selectedDrilldownRecords) {
                 ix++;
+                var parameters = output.SimulationOutput.ModelParameterValues
+                    .Select(r => {
+                        if (parameterDefinitions.TryGetValue(r.Key, out var paramDef)
+                            && instanceParams.TryGetValue(r.Key, out var instanceParam)
+                            && instanceParam != r.Value
+                        ) {
+                            return new PbkSimulationDrilldownParameterRecord() {
+                                ParameterCode = r.Key,
+                                ParameterDescription = paramDef?.Description,
+                                Value = r.Value,
+                                Unit = paramDef?.Unit
+                            };
+                        }
+                        return null;
+                    })
+                    .Where(r => r != null)
+                    .ToList();
+                var records = new List<PbkEndpointTimeSeriesRecord>();
                 foreach (var item in output.SimulationOutput.SubstanceTargetLevelTimeSeries) {
-                    var record = new PbkSimulationDrilldownRecord() {
-                        SimulationId = $"{ix}",
-                        Dose = output.Dose,
-                        DoseRoute = resultRecord.Route,
-                        SubstanceCode = resultRecord.Substance.Code,
-                        SubstanceName = resultRecord.Substance.Name,
+                    var record = new PbkEndpointTimeSeriesRecord() {
                         EndpointCode = $"{item.Substance.Code}_{item.TargetUnit.Target}",
                         EndpointName = $"{item.Substance.Name} in {item.TargetUnit.Target.GetDisplayName()}",
                         EndpointUnit = item.TargetUnit.GetShortDisplayName(DisplayOption.UnitOnly),
-                        OutputTimeSeries = [.. item.Exposures.Select(r => (r.Time, r.Exposure))]
+                        OutputTimeSeries = [.. item.Exposures.Select(r => (r.Time, r.Exposure))],
                     };
                     records.Add(record);
                 }
                 if (output.SimulationOutput.BodyWeightTimeSeries != null) {
-                    var record = new PbkSimulationDrilldownRecord() {
-                        SimulationId = $"{ix}",
-                        Dose = output.Dose,
-                        DoseRoute = resultRecord.Route,
-                        SubstanceCode = resultRecord.Substance.Code,
-                        SubstanceName = resultRecord.Substance.Name,
+                    var record = new PbkEndpointTimeSeriesRecord() {
                         EndpointCode = $"BW",
                         EndpointName = $"Bodyweight",
                         EndpointUnit = "kg",
@@ -55,8 +69,18 @@ namespace MCRA.Simulation.OutputGeneration {
                     };
                     records.Add(record);
                 }
+                var drilldownRecord = new PbkSimulationDrilldownRecord() {
+                    SimulationId = $"{ix}",
+                    Dose = output.Dose,
+                    DoseRoute = resultRecord.Route,
+                    SubstanceCode = resultRecord.Substance.Code,
+                    SubstanceName = resultRecord.Substance.Name,
+                    EndpointTimeSeries = records,
+                    Parameters = parameters
+                };
+                drilldownRecords.Add(drilldownRecord);
             }
-            Records = records;
+            Records = drilldownRecords;
             NumberOfDaysSkipped = numberOfDaysSkipped;
             IsLifetime = isLifeTime;
             DoseUnit = exposureUnit.GetShortDisplayName();

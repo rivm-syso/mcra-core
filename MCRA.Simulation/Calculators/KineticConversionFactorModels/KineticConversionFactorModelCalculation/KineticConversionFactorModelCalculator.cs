@@ -196,6 +196,7 @@ namespace MCRA.Simulation.Calculators.KineticConversionFactorModels {
                 Substance = substance,
                 ExposureUnit = externalExposureUnit,
                 ConversionFactors = conversionFactorRecords,
+                PbkModelInstance = pbkModelInstance,
                 PbkSimulationOutputs = keepPbkSimulationOutputs
                     ? simulationResults.Zip(simulatedDoses, (r, d) => (d, r)).ToList()
                     : null,

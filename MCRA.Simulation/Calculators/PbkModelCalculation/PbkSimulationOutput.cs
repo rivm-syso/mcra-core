@@ -8,6 +8,8 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation {
 
         public double AgeEnd { get; set; }
 
+        public Dictionary<string, double> ModelParameterValues { get; set; }
+
         public List<(double Time, double BodyWeight)> BodyWeightTimeSeries { get; set; }
 
         public SimulatedIndividual SimulatedIndividual { get; set; }

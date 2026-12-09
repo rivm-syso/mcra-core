@@ -138,10 +138,11 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalcula
                         );
 
                         SimulationOutput simulationOutput = null;
+                        Dictionary<string, double> parameters = null;
 
                         // If we have positive exposures, then run simulation
                         if (exposureEvents.Count > 0) {
-                            var parameters = PbkModelInstance.DrawParameters(
+                            parameters = PbkModelInstance.DrawParameters(
                                 SimulationSettings.UseParameterVariability,
                                 generator
                             );
@@ -203,6 +204,7 @@ namespace MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalcula
                             collectPbkSimulationResults(
                                 outputMappings,
                                 individual,
+                                parameters,
                                 simulationOutput,
                                 1D / stepsPerDay
                             )

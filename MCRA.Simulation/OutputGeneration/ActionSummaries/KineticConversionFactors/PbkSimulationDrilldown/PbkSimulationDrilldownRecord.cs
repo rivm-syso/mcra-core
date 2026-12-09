@@ -14,13 +14,9 @@ namespace MCRA.Simulation.OutputGeneration {
 
         public string SubstanceName { get; set; }
 
-        public string EndpointCode { get; set; }
+        public List<PbkEndpointTimeSeriesRecord> EndpointTimeSeries { get; set; }
 
-        public string EndpointName { get; set; }
-
-        public string EndpointUnit { get; set; }
-
-        public List<(double Time, double Value)> OutputTimeSeries { get; set; }
+        public List<PbkSimulationDrilldownParameterRecord> Parameters { get; set; }
 
     }
 }

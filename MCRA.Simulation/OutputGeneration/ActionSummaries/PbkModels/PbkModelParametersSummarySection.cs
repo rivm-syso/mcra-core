@@ -1,5 +1,4 @@
-﻿using MCRA.Data.Compiled.Objects;
-using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
+﻿using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 
 namespace MCRA.Simulation.OutputGeneration {
 
