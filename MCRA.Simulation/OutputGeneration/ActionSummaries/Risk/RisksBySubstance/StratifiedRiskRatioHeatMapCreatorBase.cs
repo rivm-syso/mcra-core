@@ -43,6 +43,7 @@ namespace MCRA.Simulation.OutputGeneration {
             if (RPFweightedRecord != null) {
                 records.Add(RPFweightedRecord);
             }
+            records = [.. records.OrderBy(c => c.Stratification)];
             var yMin = -.5;
             var stratificationDimensions = stratificationVariables?.Count ?? 0;
             var descriptorStratificationIndexes = GetDescriptorStratificationIndices(stratificationVariables);

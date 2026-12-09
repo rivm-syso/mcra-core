@@ -10,7 +10,6 @@ using MCRA.Simulation.Calculators.Stratification;
 using MCRA.Simulation.OutputGeneration;
 using MCRA.Simulation.OutputGeneration.ActionSummaries.Risk;
 using MCRA.Utils.ExtensionMethods;
-using Microsoft.AspNetCore.Mvc;
 
 namespace MCRA.Simulation.Actions.Risks {
 

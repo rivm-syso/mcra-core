@@ -43,7 +43,7 @@ namespace MCRA.Simulation.Actions.HumanMonitoringAnalysis {
                 return;
             }
 
-            var stratifier = getPopulationStratifier(data);
+            var stratifier = getPopulationStratifier(data, actionResult);
 
             var subHeader = header.AddEmptySubSectionHeader(ActionType.GetDisplayName(), order, ActionType.ToString());
             subHeader.Units = CollectUnits(data);
@@ -218,7 +218,7 @@ namespace MCRA.Simulation.Actions.HumanMonitoringAnalysis {
            ActionData data,
            SectionHeader header
         ) {
-            var stratifier = getPopulationStratifier(data);
+            var stratifier = getPopulationStratifier(data, result);
 
             if (data.HbmCumulativeIndividualCollection != null || data.HbmCumulativeIndividualDayCollection != null) {
                 summarizeCumulativeConcentrationsUncertainty(
@@ -330,7 +330,7 @@ namespace MCRA.Simulation.Actions.HumanMonitoringAnalysis {
             return actionSummaryUnitRecords;
         }
 
-        private PopulationStratifier getPopulationStratifier(ActionData data) {
+        private PopulationStratifier getPopulationStratifier(ActionData data, HumanMonitoringAnalysisActionResult result) {
             var outputStratifiers = new List<ISimplePopulationStratifier>();
             if (_configuration.OccupationalExposureAssessment) {
                 // The CaseControl stratifier returns only 'Case' or 'Control',
@@ -354,6 +354,19 @@ namespace MCRA.Simulation.Actions.HumanMonitoringAnalysis {
                     outputStratifiers.Add(ageStratifier);
                 }
             }
+
+            //For HbmTimePointResolutionMethod == StudyTimePoint, we do not want to stratify by timepoint,
+            //as the timepoint is already used to separate the HBMIndividualDayCollections.
+            if ((result.HbmIndividualDayCollection?.Any() ?? false) 
+                    && _configuration.TimePointResolutionMethod != HbmTimePointResolutionMethod.StudyTimePoint
+                    && _configuration.TimePointAnalysis) {
+                var timepoints = result.HbmIndividualDayCollection
+                    .SelectMany(c => c.HbmIndividualDayConcentrations.Select(c => c.SimulatedIndividual.Timepoint))
+                    .Where(r => r != null)
+                    .ToHashSet();
+                var timepointStratifier = new TimepointStratifier(timepoints);
+                outputStratifiers.Add(timepointStratifier);
+            } 
             return new PopulationStratifier(outputStratifiers);
         }
 

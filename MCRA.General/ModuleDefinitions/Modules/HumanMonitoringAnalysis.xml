@@ -91,6 +91,7 @@
     <CalculationSetting source="PbkModelSimulations">PbkOutputResolutionTimeUnit</CalculationSetting>
     <CalculationSetting source="PbkModelSimulations">PbkOutputResolutionStepSize</CalculationSetting>
     <CalculationSetting>TimePointAnalysis</CalculationSetting>
+    <CalculationSetting>TimePointResolutionMethod</CalculationSetting>
     <CalculationSetting>OccupationalExposureAssessment</CalculationSetting>
     <CalculationSetting>ShiftAnalysis</CalculationSetting>
     <CalculationSetting>CaseControlAnalysis</CalculationSetting>

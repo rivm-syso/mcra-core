@@ -156,6 +156,14 @@
     <ValueType>Boolean</ValueType>
   </SettingsItem>
   <SettingsItem>
+    <Id>TimePointResolutionMethod</Id>
+    <Name>Time point resolution method</Name>
+    <Description>
+      The method for distinguishing the different time points (e.g. on sampling year or on survey day).
+    </Description>
+    <ValueType>HbmTimePointResolutionMethod</ValueType>
+  </SettingsItem>
+  <SettingsItem>
     <Id>OccupationalExposureAssessment</Id>
     <Name>Occupational exposure assessment</Name>
     <Description>

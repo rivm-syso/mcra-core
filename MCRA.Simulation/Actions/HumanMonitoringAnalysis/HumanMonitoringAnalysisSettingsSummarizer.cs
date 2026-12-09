@@ -56,6 +56,9 @@ namespace MCRA.Simulation.Actions.HumanMonitoringAnalysis {
                 section.SummarizeSetting(SettingsItemType.McrPlotMinimumPercentage, _configuration.McrPlotMinimumPercentage);
             }
             section.SummarizeSetting(SettingsItemType.TimePointAnalysis, _configuration.TimePointAnalysis);
+            if (_configuration.TimePointAnalysis) {
+                section.SummarizeSetting(SettingsItemType.TimePointResolutionMethod, _configuration.TimePointResolutionMethod);
+            }
             section.SummarizeSetting(SettingsItemType.OccupationalExposureAssessment, _configuration.OccupationalExposureAssessment);
             if (_configuration.OccupationalExposureAssessment) {
                 section.SummarizeSetting(SettingsItemType.ShiftAnalysis, _configuration.ShiftAnalysis);

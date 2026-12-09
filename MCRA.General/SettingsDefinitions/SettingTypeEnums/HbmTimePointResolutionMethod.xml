@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UnitDefinition>
+  <Id>HbmTimePointResolutionMethod</Id>
+  <Name>Time point resolution method</Name>
+  <Description>
+    Supported methods for performing time point analysis on HBM data.
+  </Description>
+  <IsInternalEnum>true</IsInternalEnum>
+  <Units>
+    <Unit>
+      <Id>StudyTimePoint</Id>
+      <Name>Study time point</Name>
+      <ShortName>Time point</ShortName>
+      <Description>Time point analysis based on the time points of the HBM study.</Description>
+    </Unit>
+    <Unit>
+      <Id>SamplingYear</Id>
+      <Name>Sampling year</Name>
+      <ShortName>Sampling year</ShortName>
+      <Description>Time point analysis based on stratification on sampling year.</Description>
+    </Unit>
+  </Units>
+</UnitDefinition>

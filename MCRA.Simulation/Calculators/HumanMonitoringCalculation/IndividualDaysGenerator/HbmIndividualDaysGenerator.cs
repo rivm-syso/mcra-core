@@ -1,21 +1,30 @@
-﻿using MCRA.Simulation.Objects;
+﻿using MCRA.Data.Compiled.Objects;
+using MCRA.General;
 using MCRA.Simulation.Calculators.HumanMonitoringSampleCompoundCollections;
-using MCRA.Data.Compiled.Objects;
+using MCRA.Simulation.Objects;
 
 namespace MCRA.Simulation.Calculators.HumanMonitoringCalculation.IndividualDaysGenerator {
     internal static class HbmIndividualDaysGenerator {
 
-        public static IEnumerable<SimulatedIndividualDay> CreateSimulatedIndividualDays(
+        public static List<SimulatedIndividualDay> CreateSimulatedIndividualDays(
             ICollection<HumanMonitoringSampleSubstanceCollection> hbmSampleSubstanceCollections,
-            bool splitTimepoints
+            HbmTimePointResolutionMethod hbmTimePointResolutionMethod,
+            bool timePointAnalysis
         ) {
-            var result = splitTimepoints
-                ? createByTimepoint(hbmSampleSubstanceCollections)
-                : create(hbmSampleSubstanceCollections);
+            var result = hbmTimePointResolutionMethod switch {
+                HbmTimePointResolutionMethod.StudyTimePoint when timePointAnalysis 
+                    => createByTimepoint(hbmSampleSubstanceCollections),
+                HbmTimePointResolutionMethod.SamplingYear when timePointAnalysis 
+                    => createBySamplingYear(hbmSampleSubstanceCollections),
+                _ => create(hbmSampleSubstanceCollections)
+            };
+
             return result;
         }
 
-        private static IEnumerable<SimulatedIndividualDay> create(ICollection<HumanMonitoringSampleSubstanceCollection> hbmSampleSubstanceCollections) {
+        private static List<SimulatedIndividualDay> create(
+            ICollection<HumanMonitoringSampleSubstanceCollection> hbmSampleSubstanceCollections
+        ) {
             var sims = new Dictionary<int, SimulatedIndividual>();
             var individualDays = hbmSampleSubstanceCollections
                 .SelectMany(r => r.HumanMonitoringSampleSubstanceRecords
@@ -33,11 +42,14 @@ namespace MCRA.Simulation.Calculators.HumanMonitoringCalculation.IndividualDaysG
                     };
                     return simDay;
                 }
-            );
+                )
+                .ToList();
             return individualDays;
         }
 
-        private static IEnumerable<SimulatedIndividualDay> createByTimepoint(ICollection<HumanMonitoringSampleSubstanceCollection> hbmSampleSubstanceCollections) {
+        private static List<SimulatedIndividualDay> createByTimepoint(
+            ICollection<HumanMonitoringSampleSubstanceCollection> hbmSampleSubstanceCollections
+        ) {
             var individualIdIndex = 0;
             var timePoints = new Dictionary<string, IndividualTimePoint>();
             var sims = new Dictionary<(int, HumanMonitoringTimepoint), SimulatedIndividual>();
@@ -62,8 +74,40 @@ namespace MCRA.Simulation.Calculators.HumanMonitoringCalculation.IndividualDaysG
                         Day = r.Day
                     };
                     return simDay;
-                }
-            );
+                })
+                .ToList();
+            return individualDays;
+        }
+
+        private static List<SimulatedIndividualDay> createBySamplingYear(
+            ICollection<HumanMonitoringSampleSubstanceCollection> hbmSampleSubstanceCollections
+        ) {
+            var individualIdIndex = 0;
+            var timePoints = new Dictionary<int, IndividualTimePoint>();
+            var sims = new Dictionary<(int, int), SimulatedIndividual>();
+            var individualDays = hbmSampleSubstanceCollections
+                .SelectMany(r => r.HumanMonitoringSampleSubstanceRecords
+                    .Select(r => (r.SimulatedIndividualId, r.Day, r.Individual, Year: (int)r.HumanMonitoringSample.DateSampling?.Year))
+                )
+                .Distinct()
+                .Select((r, ix) => {
+                    if (!timePoints.TryGetValue(r.Year, out var timePoint)) {
+                        timePoint = new IndividualTimePoint(r.Year.ToString(), r.Year.ToString());
+                        timePoints.Add(r.Year, timePoint);
+                    }
+                    if (!sims.TryGetValue((r.SimulatedIndividualId, r.Year), out var sim)) {
+                        sim = new(r.Individual, individualIdIndex++) {
+                            Timepoint = timePoint
+                        };
+                        sims.Add((r.SimulatedIndividualId, r.Year), sim);
+                    }
+                    var simDay = new SimulatedIndividualDay(sim) {
+                        SimulatedIndividualDayId = ix,
+                        Day = r.Day
+                    };
+                    return simDay;
+                })
+                .ToList();
             return individualDays;
         }
     }
