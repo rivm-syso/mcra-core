@@ -1,13 +1,10 @@
-﻿using MCRA.Data.Compiled.Objects;
-using MCRA.General;
+﻿using MCRA.General;
 using MCRA.General.ModuleDefinitions.Settings;
-using MCRA.General.OpexProductDefinitions.Dto;
 using MCRA.Simulation.Action;
 using MCRA.Simulation.Calculators.KineticConversionFactorModels;
 using MCRA.Simulation.Calculators.KineticConversionFactorModels.KineticConversionFactorModelCalculation;
 using MCRA.Simulation.OutputGeneration;
 using MCRA.Utils.ExtensionMethods;
-using Microsoft.AspNetCore.Http;
 
 namespace MCRA.Simulation.Actions.KineticConversionFactors {
 
@@ -158,7 +155,8 @@ namespace MCRA.Simulation.Actions.KineticConversionFactors {
                         record,
                         result.ExposureUnit,
                         _configuration.PbkSimulationMethod != PbkSimulationMethod.Standard,
-                        _configuration.NonStationaryPeriod
+                        _configuration.NonStationaryPeriod,
+                        _configuration.PbkDrilldownSimulations
                     );
                     subSubHeader.SaveSummarySection(section);
                 }

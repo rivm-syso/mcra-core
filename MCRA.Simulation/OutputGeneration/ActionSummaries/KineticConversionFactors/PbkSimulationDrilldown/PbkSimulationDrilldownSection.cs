@@ -16,11 +16,16 @@ namespace MCRA.Simulation.OutputGeneration {
             KineticConversionFactorCalculationResult resultRecord,
             ExposureUnitTriple exposureUnit,
             bool isLifeTime,
-            int numberOfDaysSkipped
+            int numberOfDaysSkipped,
+            int limit
         ) {
             var ix = 0;
             var records = new List<PbkSimulationDrilldownRecord>();
-            foreach (var output in resultRecord.PbkSimulationOutputs) {
+            var selectedDrilldownRecords = resultRecord.PbkSimulationOutputs
+                .OrderByDescending(r => r.Dose)
+                .Take(limit)
+                .ToList();
+            foreach (var output in selectedDrilldownRecords) {
                 ix++;
                 foreach (var item in output.SimulationOutput.SubstanceTargetLevelTimeSeries) {
                     var record = new PbkSimulationDrilldownRecord() {

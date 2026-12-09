@@ -57,6 +57,7 @@ namespace MCRA.Simulation.Actions.KineticConversionFactors {
                 }
                 if (_configuration.IsPbkSimulationDrilldown) {
                     section.SummarizeSetting(SettingsItemType.IsPbkSimulationDrilldown, _configuration.IsPbkSimulationDrilldown);
+                    section.SummarizeSetting(SettingsItemType.PbkDrilldownSimulations, _configuration.PbkDrilldownSimulations);
                 }
             } else {
                 section.SummarizeSetting(SettingsItemType.KCFSubgroupDependent, _configuration.KCFSubgroupDependent);

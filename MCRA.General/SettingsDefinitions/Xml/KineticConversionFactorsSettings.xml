@@ -70,4 +70,12 @@
     <Description>Report PBK model simulation output time series.</Description>
     <ValueType>Boolean</ValueType>
   </SettingsItem>
+  <SettingsItem>
+    <Id>PbkDrilldownSimulations</Id>
+    <Name>Number of substance PBK drilldown simulations.</Name>
+    <Description>.</Description>
+    <ValueType>Numeric</ValueType>
+    <IsInteger>true</IsInteger>
+    <DefaultValue>9</DefaultValue>
+  </SettingsItem>
 </SettingsItems>
