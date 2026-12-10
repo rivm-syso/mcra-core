@@ -42,7 +42,7 @@ The following software is needed to successfully compile the software. Install t
 * Run the installer and accept all defaults.
   * In PowerShell console, running as Administrator, browse to folder `.\Installation\R` and run the command:
   ```powershell
-    PS> .\InstallRPackages.ps1
+    .\InstallRPackages.ps1
   ```
 
 ### RTools
@@ -77,8 +77,11 @@ The following software is needed to successfully compile the software. Install t
 
   Select Install to start the installation.
 
-* Install libRoadRunner 2.7.0. This Python package is required to run physiologically based kinetic (PBK) models in MCRA. Open a PowerShell console, and run the command:
-  * pip install libroadrunner==2.7.0
+* Install libRoadRunner 2.12.0. This Python package is required to run physiologically based kinetic (PBK) models in MCRA. Open a PowerShell console, and run the command:
+
+```powershell
+  pip install libroadrunner==2.12.0
+```
 
 #### Using MCRA Python install scripts
 
@@ -87,14 +90,14 @@ Folder .\Installation\Python contains two PowerShell scripts: (1) to create an i
 * Open a PowerShell console, running as Administrator, and browse to folder .\Installation\Python, then run the script to create the install image:
 
 ```powershell
-PS> ./mcra-pyimage.ps1 [-ImageFolder "c:\mcra-py"]
+./mcra-pyimage.ps1 [-ImageFolder "c:\mcra-py"]
 ```
 
 Use the optional -ImageFolder command line argument to specify the target directory where the install image will be created. When -ImageFolder is not specified, it will use the current folder as default.
 After the install image has been created, run the install script in the image folder:
 
 ```powershell
-PS> ./mcra-pyinstall.ps1
+./mcra-pyinstall.ps1
 ```
 
 ### **Optional software**
@@ -126,7 +129,7 @@ This component is only necessary if you plan to develop with MCRA Core and want 
 * **Install additional R libraries**
   * In PowerShell console, running as Administrator, browse to folder `.\Installation\R` and run the command:
   ```powershell
-    PS> .\InstallRPackages.ps1
+    .\InstallRPackages.ps1
   ```
 * **Build sources**
   * Open PowerShell or a command prompt, browse to the root folder where you downloaded the sources, and run the command:

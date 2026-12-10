@@ -7,8 +7,8 @@
         },
         {
             "name": "libroadrunner",
-            "file": "libroadrunner-2.7.0-cp312-cp312-win_amd64.whl",
-            "url": "https://files.pythonhosted.org/packages/30/3c/4b8e84c08e6784c8c7c2cc8badd51344af6205cb191bee3c573a9db2a5f4/libroadrunner-2.7.0-cp312-cp312-win_amd64.whl"
+            "file": "libroadrunner-2.12.0-cp310-abi3-win_amd64.whl",
+            "url": "https://files.pythonhosted.org/packages/a3/a3/aa94b3405336c70ab05068d1b44f18fa17895fc7030cafbeb9f9e882f883/libroadrunner-2.12.0-cp310-abi3-win_amd64.whl"
         }
     ]
 }
