@@ -14,6 +14,8 @@ namespace MCRA.Simulation.OutputGeneration.Views {
 
         protected abstract string getSimulationDescription(TRecord record);
 
+        protected virtual string getInputExposureCaption() => "External exposure by route.";
+
         protected void renderSimulationOutputs(StringBuilder sb, IEnumerable<TRecord> records) {
             var panels = new HtmlTabPanelBuilder();
             foreach (var record in records) {
@@ -41,6 +43,16 @@ namespace MCRA.Simulation.OutputGeneration.Views {
                     );
                 }
                 content.Append("</div>");
+                if (record.InputExposures?.Count > 0) {
+                    content.AppendTable(
+                        Model,
+                        record.InputExposures,
+                        $"PbkSimulationInputExposures_{groupKey}",
+                        ViewBag,
+                        caption: getInputExposureCaption(),
+                        saveCsv: true
+                    );
+                }
                 if (record.Parameters != null) {
                     content.AppendTable(
                         Model,

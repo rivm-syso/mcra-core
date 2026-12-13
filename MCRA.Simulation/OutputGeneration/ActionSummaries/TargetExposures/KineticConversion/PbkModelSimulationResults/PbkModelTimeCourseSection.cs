@@ -110,6 +110,11 @@ namespace MCRA.Simulation.OutputGeneration {
             record.Oral = exposurePerRoute.TryGetValue(ExposureRoute.Oral, out var oral) ? oral : null;
             record.Dermal = exposurePerRoute.TryGetValue(ExposureRoute.Dermal, out var dermal) ? dermal : null;
             record.Inhalation = exposurePerRoute.TryGetValue(ExposureRoute.Inhalation, out var inhalation) ? inhalation : null;
+            record.InputExposures = exposurePerRoute.Select(r => new PbkSimulationInputExposureRecord {
+                ExposureRoute = r.Key.GetDisplayName(),
+                Exposure = r.Value,
+                Unit = externalExposureUnit.GetShortDisplayName()
+            }).ToList();
 
             if (aggregateExposure.InternalTargetExposures.TryGetValue(targetUnit.Target, out var exposures)) {
                 foreach (var pattern in exposures.Where(r => outputSubstances.Contains(r.Key))

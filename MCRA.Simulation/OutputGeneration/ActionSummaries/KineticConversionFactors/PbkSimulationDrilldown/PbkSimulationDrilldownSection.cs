@@ -1,5 +1,6 @@
 ﻿using MCRA.General;
 using MCRA.Simulation.Calculators.KineticConversionFactorModels.KineticConversionFactorModelCalculation;
+using MCRA.Utils.ExtensionMethods;
 
 namespace MCRA.Simulation.OutputGeneration {
 
@@ -27,6 +28,11 @@ namespace MCRA.Simulation.OutputGeneration {
                 records[i].DoseRoute = resultRecord.Route;
                 records[i].SubstanceCode = resultRecord.Substance.Code;
                 records[i].SubstanceName = resultRecord.Substance.Name;
+                records[i].InputExposures = [new PbkSimulationInputExposureRecord {
+                    ExposureRoute = resultRecord.Route.GetDisplayName(),
+                    Exposure = selectedOutputs[i].Dose,
+                    Unit = exposureUnit.GetShortDisplayName()
+                }];
             }
             Records = records;
             NumberOfDaysSkipped = numberOfDaysSkipped;

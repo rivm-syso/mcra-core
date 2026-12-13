@@ -7,6 +7,8 @@ namespace MCRA.Simulation.OutputGeneration {
         [Display(AutoGenerateField = false)]
         public List<PbkEndpointTimeSeriesRecord> EndpointTimeSeries { get; set; } = [];
         [Display(AutoGenerateField = false)]
+        public List<PbkSimulationInputExposureRecord> InputExposures { get; set; }
+        [Display(AutoGenerateField = false)]
         public List<PbkSimulationDrilldownParameterRecord> Parameters { get; set; }
     }
 }

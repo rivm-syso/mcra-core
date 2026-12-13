@@ -23,26 +23,13 @@ namespace MCRA.Simulation.OutputGeneration.Views {
             if (Model.TimeCourseDrilldownRecords.All(r => r.ExpressionType == null)) {
                 hiddenProperties.Add(nameof(PbkModelTimeCourseDrilldownRecord.ExpressionType));
             }
-            var routes = new List<ExposureRoute>();
-            if (Model.TimeCourseDrilldownRecords.Any(r => r.Oral != null)) {
-                routes.Add(ExposureRoute.Oral);
-            } else {
+            if (Model.TimeCourseDrilldownRecords.All(r => r.Oral == null)) {
                 hiddenProperties.Add(nameof(PbkModelTimeCourseDrilldownRecord.Oral));
             }
-            if (Model.TimeCourseDrilldownRecords.Any(r => r.Dermal != null)) {
-                routes.Add(ExposureRoute.Dermal);
-            } else {
+            if (Model.TimeCourseDrilldownRecords.All(r => r.Dermal == null)) {
                 hiddenProperties.Add(nameof(PbkModelTimeCourseDrilldownRecord.Dermal));
             }
-            if (Model.TimeCourseDrilldownRecords.Any(r => r.Inhalation != null)) {
-                routes.Add(ExposureRoute.Inhalation);
-            } else {
-                hiddenProperties.Add(nameof(PbkModelTimeCourseDrilldownRecord.Inhalation));
-            }
-            if (routes.Count <= 1) {
-                // If only one route, then hide route-specific fields
-                hiddenProperties.Add(nameof(PbkModelTimeCourseDrilldownRecord.Oral));
-                hiddenProperties.Add(nameof(PbkModelTimeCourseDrilldownRecord.Dermal));
+            if (Model.TimeCourseDrilldownRecords.All(r => r.Inhalation == null)) {
                 hiddenProperties.Add(nameof(PbkModelTimeCourseDrilldownRecord.Inhalation));
             }
             if (Model.TimeCourseDrilldownRecords.All(r => r.IndividualCode == null)) {
@@ -73,5 +60,10 @@ namespace MCRA.Simulation.OutputGeneration.Views {
 
         protected override string getSimulationDescription(PbkModelTimeCourseDrilldownRecord record)
             => $"PBK simulation output {Model.SubstanceName}. {record.IndividualLabel}.";
+
+        protected override string getInputExposureCaption()
+            => !Model.IsRankedByTargetExposure ? "External exposure by route."
+                : Model.ExposureType == ExposureType.Acute ? "Individual-day external exposure by route."
+                : "Average daily external exposure by route.";
     }
 }
