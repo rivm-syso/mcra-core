@@ -7,6 +7,7 @@ using MCRA.Simulation.Calculators.ExternalExposureCalculation;
 using MCRA.Simulation.Calculators.KineticConversionCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation.PbkModelInstances;
 using MCRA.Simulation.Calculators.Stratification;
+using MCRA.Simulation.Calculators.TargetExposuresCalculation;
 using MCRA.Simulation.Calculators.TargetExposuresCalculation.AggregateExposures;
 using MCRA.Simulation.OutputGeneration;
 using MCRA.Utils;
@@ -206,9 +207,10 @@ namespace MCRA.Simulation.Actions.TargetExposures {
                 subOrder++
             );
 
-            // Kinetic models
-            if (result.KineticConversionCalculators?.Values
-                .Any(r => r is PbkKineticConversionCalculator) ?? false
+            // PBK model simulation time courses
+            if (_configuration.IsDetailedOutput
+                && (result.KineticConversionCalculators?.Values
+                    .Any(r => r is PbkKineticConversionCalculator) ?? false)
             ) {
                 summarizePbkModelSimulationResults(
                     result,
@@ -2334,6 +2336,7 @@ namespace MCRA.Simulation.Actions.TargetExposures {
                         data.ExposureRoutes,
                         pbkModelCalculator.ModelInstance,
                         substance,
+                        result.PbkCalculationResults?.SingleOrDefault(r => r.Substance == substance),
                         allTargetExposures,
                         data.TargetExposureUnit,
                         result.ExternalExposureUnit,
@@ -2344,7 +2347,7 @@ namespace MCRA.Simulation.Actions.TargetExposures {
                 }
             } else {
                 // Multiple substance
-                var subHeader = header.AddEmptySubSectionHeader("Internal concentration time series", order++);
+                var subHeader = header.AddEmptySubSectionHeader("PBK model simulations", order++);
                 var subOrder = 0;
 
                 var pbkModelCalculators = result.KineticConversionCalculators.Values
@@ -2357,6 +2360,7 @@ namespace MCRA.Simulation.Actions.TargetExposures {
                         data.ExposureRoutes,
                         calculator.ModelInstance,
                         calculator.Substance,
+                        result.PbkCalculationResults?.SingleOrDefault(r => r.Substance == calculator.Substance),
                         allTargetExposures,
                         data.TargetExposureUnit,
                         result.ExternalExposureUnit,
@@ -2374,9 +2378,11 @@ namespace MCRA.Simulation.Actions.TargetExposures {
             SectionHeader header,
             int order
         ) {
-            var subHeader = header.AddEmptySubSectionHeader("Internal versus external exposures", order);
+            const string title = "Internal versus external exposures";
+            var isSingleSubstance = data.ActiveSubstances.Count == 1;
+            var subHeader = isSingleSubstance ? header : header.AddEmptySubSectionHeader(title, order);
 
-            var subOder = 0;
+            var subOrder = 0;
             var allTargetExposures = _configuration.ExposureType == ExposureType.Acute
                 ? result.AggregateIndividualDayExposures.Cast<AggregateIndividualExposureBase>().ToList()
                 : result.AggregateIndividualExposures.Cast<AggregateIndividualExposureBase>().ToList();
@@ -2384,8 +2390,8 @@ namespace MCRA.Simulation.Actions.TargetExposures {
                 var section = new InternalVersusExternalExposuresSection();
                 var subSubHeader = subHeader.AddSubSectionHeaderFor(
                     section,
-                    $"{substance.Name}",
-                    subOder++
+                    isSingleSubstance ? title : substance.Name,
+                    isSingleSubstance ? order : subOrder++
                 );
 
                 section.Summarize(
@@ -2401,6 +2407,7 @@ namespace MCRA.Simulation.Actions.TargetExposures {
             ICollection<ExposureRoute> routes,
             IPbkModelInstance modelInstance,
             Compound substance,
+            PbkTargetExposureCalculationResult pbkResult,
             ICollection<AggregateIndividualExposureBase> targetExposures,
             TargetUnit targetUnit,
             ExposureUnitTriple externalExposureUnit,
@@ -2415,9 +2422,26 @@ namespace MCRA.Simulation.Actions.TargetExposures {
                 order: subOrder++
             );
 
+            var outputSubstances = pbkResult?.PbkSimulationOutputs?
+                .SelectMany(r => r.SimulationOutput.SubstanceTargetLevelTimeSeries)
+                .Where(r => r.TargetUnit.Target.Equals(targetUnit.Target))
+                .Select(r => r.Substance)
+                .ToHashSet() ?? modelInstance.OutputSubstances.ToHashSet();
+            const int selectionLimit = 9;
             var selectedTargetExposures = targetExposures
-                .OrderByDescending(c => c.GetSubstanceExposure(targetUnit.Target, substance))
-                .Take(9)
+                .OrderByDescending(c => {
+                    if (!c.InternalTargetExposures.TryGetValue(targetUnit.Target, out var exposures)) {
+                        return 0d;
+                    }
+                    if (outputSubstances.Contains(substance) && exposures.TryGetValue(substance, out var exposure)) {
+                        return exposure.Exposure;
+                    }
+                    return exposures.Where(r => outputSubstances.Contains(r.Key))
+                        .Select(r => r.Value.Exposure)
+                        .DefaultIfEmpty()
+                        .Max();
+                })
+                .Take(selectionLimit)
                 .ToList();
 
             section.Summarize(
@@ -2428,7 +2452,13 @@ namespace MCRA.Simulation.Actions.TargetExposures {
                 [targetUnit],
                 externalExposureUnit,
                 _configuration.IsLifetime,
-                _configuration.NonStationaryPeriod
+                _configuration.NonStationaryPeriod,
+                outputSubstances,
+                pbkResult,
+                isRankedByTargetExposure: true,
+                totalCandidateCount: targetExposures.Count,
+                selectionLimit: selectionLimit,
+                exposureType: _configuration.ExposureType
             );
             subHeader.SaveSummarySection(section);
         }

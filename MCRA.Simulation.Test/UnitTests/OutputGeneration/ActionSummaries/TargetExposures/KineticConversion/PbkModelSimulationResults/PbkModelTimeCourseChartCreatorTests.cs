@@ -75,8 +75,8 @@ namespace MCRA.Simulation.Test.UnitTests.OutputGeneration.ActionSummaries.Target
                 nonStationaryPeriod: nonStationaryPeriod
             );
 
-            foreach (var record in section.InternalTargetSystemExposures) {
-                var chart = new PbkModelTimeCourseChartCreator(record, section, exposureUnit.SubstanceAmountUnit.ToString());
+            foreach (var record in section.TimeCourseDrilldownRecords) {
+                var chart = new PbkSimulationTimeSeriesChartCreator(section, record, record.EndpointTimeSeries.Single());
                 RenderChart(chart, $"PbkModelTimeCourseChartCreator_TestCreate_{record.IndividualCode}");
             }
             AssertIsValidView(section);
@@ -144,8 +144,8 @@ namespace MCRA.Simulation.Test.UnitTests.OutputGeneration.ActionSummaries.Target
                 nonStationaryPeriod
             );
 
-            foreach (var record in section.InternalTargetSystemExposures) {
-                var chart = new PbkModelTimeCourseChartCreator(record, section, externalExposuresUnit.SubstanceAmountUnit.ToString());
+            foreach (var record in section.TimeCourseDrilldownRecords) {
+                var chart = new PbkSimulationTimeSeriesChartCreator(section, record, record.EndpointTimeSeries.Single());
                 RenderChart(chart, $"PbkModelTimeCourseChartCreator_TestPeak_{record.IndividualCode}");
             }
             AssertIsValidView(section);
@@ -223,8 +223,8 @@ namespace MCRA.Simulation.Test.UnitTests.OutputGeneration.ActionSummaries.Target
             );
 
             var outputPath = TestUtilities.GetOrCreateTestOutputPath("Documentation");
-            foreach (var record in section.InternalTargetSystemExposures) {
-                var chart = new PbkModelTimeCourseChartCreator(record, section, exposureUnit.SubstanceAmountUnit.GetShortDisplayName());
+            foreach (var record in section.TimeCourseDrilldownRecords) {
+                var chart = new PbkSimulationTimeSeriesChartCreator(section, record, record.EndpointTimeSeries.Single());
                 RenderChart(chart, $"PbkModelTimeCourseChartCreator_TestCreateAcute_{record.IndividualCode}");
             }
             AssertIsValidView(section);
@@ -307,8 +307,8 @@ namespace MCRA.Simulation.Test.UnitTests.OutputGeneration.ActionSummaries.Target
             );
 
             var outputPath = TestUtilities.GetOrCreateTestOutputPath("Documentation");
-            foreach (var record in section.InternalTargetSystemExposures) {
-                var chart = new PbkModelTimeCourseChartCreator(record, section, targetUnit.SubstanceAmountUnit.GetShortDisplayName());
+            foreach (var record in section.TimeCourseDrilldownRecords) {
+                var chart = new PbkSimulationTimeSeriesChartCreator(section, record, record.EndpointTimeSeries.Single());
                 RenderChart(chart, $"PbkModelTimeCourseChartCreator_TestCreateChronic_{record.IndividualCode}");
             }
             AssertIsValidView(section);
@@ -326,24 +326,24 @@ namespace MCRA.Simulation.Test.UnitTests.OutputGeneration.ActionSummaries.Target
                 .ToList();
             var section = new PbkModelTimeCourseSection() {
                 NumberOfDaysSkipped = 10,
-                InternalTargetSystemExposures = [
+                TimeCourseDrilldownRecords = [
                     new PbkModelTimeCourseDrilldownRecord() {
-                        TargetExposures = timeSeries
-                            .Select(r => new TargetIndividualExposurePerTimeUnitRecord() {
-                                Time = r.time,
-                                Exposure = r.exposure
-                            })
-                            .ToList(),
+                        EndpointTimeSeries = [new PbkEndpointTimeSeriesRecord {
+                            EndpointCode = "test",
+                            EndpointName = "Exposure",
+                            EndpointUnit = "INTAKEUNIT",
+                            OutputTimeSeries = timeSeries.Select(r => ((double)r.time, r.exposure)).ToList()
+                        }],
                         RatioInternalExternal = .8
                     }
                 ]
             };
             var outputPath = TestUtilities.CreateTestOutputPath("KineticModelTimeCourseChartCreator_TestLongTerm");
-            var record = section.InternalTargetSystemExposures.First();
-            var chart = new PbkModelTimeCourseChartCreator(
-                record,
+            var record = section.TimeCourseDrilldownRecords.First();
+            var chart = new PbkSimulationTimeSeriesChartCreator(
                 section,
-                "INTAKEUNIT"
+                record,
+                record.EndpointTimeSeries.Single()
             );
             RenderChart(chart, $"PbkModelTimeCourseChartCreator_TestCreateTimeScales_{timeUnit}");
         }

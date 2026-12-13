@@ -2,9 +2,7 @@
 using System.ComponentModel.DataAnnotations;
 
 namespace MCRA.Simulation.OutputGeneration {
-
     public class PbkSimulationDrilldownParameterRecord {
-
         [Description("Identifier of the parameter.")]
         [DisplayName("Parameter code")]
         public string ParameterCode { get; set; }
@@ -21,6 +19,5 @@ namespace MCRA.Simulation.OutputGeneration {
         [Description("Unit")]
         [DisplayName("Unit")]
         public string Unit { get; set; }
-
     }
 }

@@ -3,11 +3,23 @@ using System.ComponentModel.DataAnnotations;
 
 namespace MCRA.Simulation.OutputGeneration {
 
-    public sealed class PbkModelTimeCourseDrilldownRecord {
+    public sealed class PbkModelTimeCourseDrilldownRecord : PbkSimulationOutputRecord {
 
         [Description("Individual id.")]
         [DisplayName("Individual id")]
         public string IndividualCode { get; set; }
+
+        [DisplayName("Day id")]
+        public string Day { get; set; }
+
+        [Display(AutoGenerateField = false)]
+        public string IndividualLabel {
+            get {
+                return !string.IsNullOrEmpty(Day)
+                    ? $"Individual {IndividualCode} (day {Day})"
+                    : $"Individual {IndividualCode}";
+            }
+        }
 
         [Description("Reference body weight of the simulated individual.")]
         [DisplayName("BodyWeight ({BodyWeightUnit})")]
@@ -39,7 +51,7 @@ namespace MCRA.Simulation.OutputGeneration {
         [Description("Internal exposure.")]
         [DisplayName("Internal exposure")]
         [DisplayFormat(DataFormatString = "{0:G3}")]
-        public double TargetExposure { get; set; }
+        public double? TargetExposure { get; set; }
 
         [Description("Target biological matrix.")]
         [DisplayName("Biological matrix")]
@@ -56,7 +68,7 @@ namespace MCRA.Simulation.OutputGeneration {
         [Description("Compartment size (mass or volume).")]
         [DisplayName("Compartment size")]
         [DisplayFormat(DataFormatString = "{0:G3}")]
-        public double CompartmentWeight {
+        public double? CompartmentWeight {
             get {
                 return BodyWeight * RelativeCompartmentWeight;
             }
@@ -65,21 +77,12 @@ namespace MCRA.Simulation.OutputGeneration {
         [Description("Ratio internal / external exposure.")]
         [DisplayName("Ratio internal / external")]
         [DisplayFormat(DataFormatString = "{0:G3}")]
-        public double RatioInternalExternal { get; set; }
+        public double? RatioInternalExternal { get; set; }
 
         [Display(AutoGenerateField = false)]
         [Description("Relative compartment Weight.")]
         [DisplayName("Relative compartment Weight")]
         [DisplayFormat(DataFormatString = "{0:G3}")]
-        public double RelativeCompartmentWeight { get; set; }
-
-        [Description("The absolute maximum of the of the internal exposures time course.")]
-        [DisplayName("The absolute maximum of the of the internal exposures time course")]
-        [Display(AutoGenerateField = false)]
-        [DisplayFormat(DataFormatString = "{0:G3}")]
-        public double MaximumTargetExposure { get; set; }
-
-        [Display(AutoGenerateField = false)]
-        public List<TargetIndividualExposurePerTimeUnitRecord> TargetExposures { get; set; }
+        public double? RelativeCompartmentWeight { get; set; }
     }
 }

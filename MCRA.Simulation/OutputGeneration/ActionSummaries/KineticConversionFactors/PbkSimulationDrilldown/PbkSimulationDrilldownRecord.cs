@@ -2,9 +2,7 @@
 
 namespace MCRA.Simulation.OutputGeneration {
 
-    public class PbkSimulationDrilldownRecord {
-
-        public string SimulationId { get; set; }
+    public class PbkSimulationDrilldownRecord : PbkSimulationOutputRecord {
 
         public double Dose { get; set; }
 
@@ -13,10 +11,6 @@ namespace MCRA.Simulation.OutputGeneration {
         public string SubstanceCode { get; set; }
 
         public string SubstanceName { get; set; }
-
-        public List<PbkEndpointTimeSeriesRecord> EndpointTimeSeries { get; set; }
-
-        public List<PbkSimulationDrilldownParameterRecord> Parameters { get; set; }
 
     }
 }

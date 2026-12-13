@@ -7,6 +7,7 @@ using MCRA.Simulation.Calculators.IntakeModelling;
 using MCRA.Simulation.Calculators.KineticConversionFactorModels;
 using MCRA.Simulation.Objects;
 using MCRA.Simulation.Test.Mock.FakeDataGenerators;
+using MCRA.Utils.ProgressReporting;
 using MCRA.Utils.Statistics;
 
 namespace MCRA.Simulation.Test.UnitTests.Actions {
@@ -347,6 +348,7 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
             config.CodeCompartment = "Liver";
             config.InternalModelType = InternalModelType.PBKModel;
             config.NonDietaryPopulationAlignmentMethod = PopulationAlignmentMethod.MatchIndividualID;
+
             var calculator = new TargetExposuresActionCalculator(project);
             var (header, actionResult) = TestRunUpdateSummarizeNominal(project, calculator, data, "TestAcuteInternalAggregateNomPBK");
             var result = (TargetExposuresActionResult)actionResult;
@@ -365,12 +367,11 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
             };
             TestRunUpdateSummarizeUncertainty(calculator, data, header, random, factorialSet, uncertaintySourceGenerators, reportFileName: "TestAcuteInternalAggregate");
 
-            project.ActionSettings.OutputSectionSelectionMethod = OutputSectionSelectionMethod.OptOut;
-            project.ActionSettings.OutputSections = [ActionType.TargetExposures.ToString()];
-            var noReportCalculator = new TargetExposuresActionCalculator(project);
-            var noReportResult = (TargetExposuresActionResult)noReportCalculator.Run(data, new MCRA.Utils.ProgressReporting.CompositeProgressState());
-            Assert.IsNull(noReportResult.PbkCalculationResults);
-            Assert.AreEqual(result.AggregateIndividualDayExposures.Count, noReportResult.AggregateIndividualDayExposures.Count);
+            config.IsDetailedOutput = false;
+            var noDetailedOutputCalculator = new TargetExposuresActionCalculator(project);
+            var noDetailedOutputResult = (TargetExposuresActionResult)noDetailedOutputCalculator.Run(data, new CompositeProgressState());
+            Assert.IsNull(noDetailedOutputResult.PbkCalculationResults);
+            Assert.AreEqual(result.AggregateIndividualDayExposures.Count, noDetailedOutputResult.AggregateIndividualDayExposures.Count);
         }
 
         /// <summary>

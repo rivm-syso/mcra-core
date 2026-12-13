@@ -6,14 +6,13 @@ using OxyPlot.Series;
 
 namespace MCRA.Simulation.OutputGeneration {
     public class PbkSimulationTimeSeriesChartCreator : ReportLineChartCreatorBase {
-
-        private readonly PbkSimulationDrilldownSection _section;
-        private readonly PbkSimulationDrilldownRecord _drilldownRecord;
+        private readonly PbkSimulationSectionBase _section;
+        private readonly PbkSimulationOutputRecord _drilldownRecord;
         private readonly PbkEndpointTimeSeriesRecord _timeSeriesRecord;
 
         public PbkSimulationTimeSeriesChartCreator(
-            PbkSimulationDrilldownSection section,
-            PbkSimulationDrilldownRecord drilldownRecord,
+            PbkSimulationSectionBase section,
+            PbkSimulationOutputRecord drilldownRecord,
             PbkEndpointTimeSeriesRecord timeSeriesRecord
         ) {
             Width = 350;
@@ -33,45 +32,26 @@ namespace MCRA.Simulation.OutputGeneration {
         }
 
         public override PlotModel Create() {
-            var plotModel = createPlotModel(
-                _drilldownRecord,
-                _timeSeriesRecord,
-                _section.IsLifetime,
-                _section.NumberOfDaysSkipped
-            );
-            return plotModel;
-        }
-
-        private static PlotModel createPlotModel(
-            PbkSimulationDrilldownRecord drilldownRecord,
-            PbkEndpointTimeSeriesRecord timeSeriesRecord,
-            bool isLifetime,
-            int numberOfDaysSkipped
-        ) {
             var plotModel = createDefaultPlotModel();
-
-            var xValues = isLifetime
-                ? timeSeriesRecord.OutputTimeSeries.Select(r => r.Time / 365D).ToList()
-                : timeSeriesRecord.OutputTimeSeries.Select(r => r.Time).ToList();
-            var yValues = timeSeriesRecord.OutputTimeSeries.Select(r => r.Value).ToList();
-
-            // Time axis
-            var xAxis = new LinearAxis() {
+            var xValues = _section.IsLifetime
+                ? _timeSeriesRecord.OutputTimeSeries.Select(r => r.Time / 365D).ToList()
+                : _timeSeriesRecord.OutputTimeSeries.Select(r => r.Time).ToList();
+            var yValues = _timeSeriesRecord.OutputTimeSeries.Select(r => r.Value).ToList();
+            plotModel.Axes.Add(new LinearAxis {
                 Position = AxisPosition.Bottom,
-                Title = isLifetime ? "Time (years)" : $"Time (days)",
+                Title = _section.IsLifetime ? "Time (years)" : "Time (days)",
                 MajorGridlineStyle = LineStyle.Dash,
-            };
-            plotModel.Axes.Add(xAxis);
-
-            // Y-axis
-            var ytitle = $"{timeSeriesRecord.EndpointName} ({timeSeriesRecord.EndpointUnit})";
+            });
+            var ytitle = $"{_timeSeriesRecord.EndpointName} ({_timeSeriesRecord.EndpointUnit})";
             var verticalAxis = createLinearAxis(ytitle);
-            verticalAxis.Maximum = yValues.DefaultIfEmpty(1).Max() * 1.05;
+            var maximum = yValues.DefaultIfEmpty(1).Max();
+            if (_timeSeriesRecord.ReferenceValue.HasValue) {
+                maximum = Math.Max(maximum, _timeSeriesRecord.ReferenceValue.Value);
+            }
+            verticalAxis.Maximum = maximum * 1.05;
             verticalAxis.Minimum = 0;
             plotModel.Axes.Add(verticalAxis);
-
-            // Time series
-            var series = new LineSeries() {
+            var series = new LineSeries {
                 Color = OxyColors.Red,
                 MarkerType = MarkerType.None,
                 StrokeThickness = 1.5,
@@ -80,17 +60,23 @@ namespace MCRA.Simulation.OutputGeneration {
                 series.Points.Add(new DataPoint(xValues[i], yValues[i]));
             }
             plotModel.Series.Add(series);
-
-            if (!isLifetime) {
-                // Vertical burn-in period reference line
-                var burnInPeriodLineAnnotation = new LineAnnotation() {
+            if (_timeSeriesRecord.ReferenceValue.HasValue) {
+                plotModel.Annotations.Add(new LineAnnotation {
+                    Type = LineAnnotationType.Horizontal,
+                    Y = _timeSeriesRecord.ReferenceValue.Value,
+                    LineStyle = LineStyle.Solid,
+                    Color = OxyColors.RoyalBlue,
+                    StrokeThickness = 1.5
+                });
+            }
+            if (!_section.IsLifetime) {
+                plotModel.Annotations.Add(new LineAnnotation {
                     Type = LineAnnotationType.Vertical,
-                    X = numberOfDaysSkipped,
+                    X = _section.NumberOfDaysSkipped,
                     LineStyle = LineStyle.Solid,
                     Color = OxyColors.Black,
                     StrokeThickness = 1
-                };
-                plotModel.Annotations.Add(burnInPeriodLineAnnotation);
+                });
             }
             return plotModel;
         }
