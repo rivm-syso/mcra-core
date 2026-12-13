@@ -6,6 +6,7 @@ using MCRA.Simulation.Calculators.ComponentCalculation.DriverSubstanceCalculatio
 using MCRA.Simulation.Calculators.ComponentCalculation.ExposureMatrixCalculation;
 using MCRA.Simulation.Calculators.ExternalExposureCalculation;
 using MCRA.Simulation.Calculators.KineticConversionCalculation;
+using MCRA.Simulation.Calculators.TargetExposuresCalculation;
 using MCRA.Simulation.Calculators.TargetExposuresCalculation.AggregateExposures;
 using MCRA.Simulation.Calculators.TargetExposuresCalculation.KineticConversionFactorCalculation;
 
@@ -21,6 +22,7 @@ namespace MCRA.Simulation.Actions.TargetExposures {
         public ICollection<AggregateIndividualDayExposure> AggregateIndividualDayExposures { get; set; }
         public ICollection<AggregateIndividualExposure> AggregateIndividualExposures { get; set; }
         public IDictionary<Compound, IKineticConversionCalculator> KineticConversionCalculators { get; set; }
+        public List<PbkTargetExposureCalculationResult> PbkCalculationResults { get; set; }
         public ExposureMatrix ExposureMatrix { get; set; }
         public List<DriverSubstance> DriverSubstances { get; set; }
         public IUncertaintyFactorialResult FactorialResult { get; set; }

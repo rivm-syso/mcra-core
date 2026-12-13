@@ -3,7 +3,7 @@ using MCRA.General;
 using MCRA.Simulation.Calculators.KineticConversionCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation.DesolvePbkModelCalculators;
-using MCRA.Simulation.Calculators.TargetExposuresCalculation.TargetExposuresCalculators;
+using MCRA.Simulation.Calculators.TargetExposuresCalculation;
 using MCRA.Simulation.OutputGeneration;
 using MCRA.Simulation.Test.Mock.FakeDataGenerators;
 using MCRA.Utils.ProgressReporting;
@@ -59,8 +59,9 @@ namespace MCRA.Simulation.Test.UnitTests.OutputGeneration.ActionSummaries.Target
                     exposureUnit,
                     [targetUnit],
                     random,
-                    new CompositeProgressState()
-                );
+                    new CompositeProgressState(),
+                    keepPbkSimulationOutputs: false
+                ).Exposures;
 
             var absorptionFactorsPerCompound = kineticConversionFactors.ToDictionary(c => (c.Key, substance), c => c.Value);
             var section = new InternalVersusExternalExposuresSection();
@@ -114,8 +115,9 @@ namespace MCRA.Simulation.Test.UnitTests.OutputGeneration.ActionSummaries.Target
                     exposureUnit,
                     [targetUnit],
                     random,
-                    new CompositeProgressState()
-                );
+                    new CompositeProgressState(),
+                    keepPbkSimulationOutputs: false
+                ).Exposures;
 
             var absorptionFactorsPerCompound = kineticConversionFactors
                 .ToDictionary(c => (c.Key, substance), c => c.Value);

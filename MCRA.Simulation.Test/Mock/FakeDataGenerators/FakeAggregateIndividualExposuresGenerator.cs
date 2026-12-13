@@ -4,7 +4,6 @@ using MCRA.Simulation.Calculators.CombinedExternalExposureCalculation;
 using MCRA.Simulation.Calculators.KineticConversionCalculation;
 using MCRA.Simulation.Calculators.TargetExposuresCalculation;
 using MCRA.Simulation.Calculators.TargetExposuresCalculation.AggregateExposures;
-using MCRA.Simulation.Calculators.TargetExposuresCalculation.TargetExposuresCalculators;
 using MCRA.Simulation.Objects;
 using MCRA.Utils.ProgressReporting;
 using MCRA.Utils.Statistics;
@@ -108,10 +107,11 @@ namespace MCRA.Simulation.Test.Mock.FakeDataGenerators {
                     exposureUnit,
                     [targetUnit],
                     random,
-                    new CompositeProgressState()
+                    new CompositeProgressState(),
+                    keepPbkSimulationOutputs: false
                 );
 
-            return [.. result];
+            return [.. result.Exposures];
         }
     }
 }

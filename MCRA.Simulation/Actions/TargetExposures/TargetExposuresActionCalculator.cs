@@ -22,8 +22,7 @@ using MCRA.Simulation.Calculators.ExternalExposureCalculation;
 using MCRA.Simulation.Calculators.KineticConversionCalculation;
 using MCRA.Simulation.Calculators.PbkModelCalculation;
 using MCRA.Simulation.Calculators.PercentilesUncertaintyFactorialCalculation;
-using MCRA.Simulation.Calculators.TargetExposuresCalculation.KineticConversionFactorCalculation;
-using MCRA.Simulation.Calculators.TargetExposuresCalculation.TargetExposuresCalculators;
+using MCRA.Simulation.Calculators.TargetExposuresCalculation;
 using MCRA.Simulation.Objects;
 using MCRA.Simulation.OutputGeneration;
 using MCRA.Utils.ProgressReporting;
@@ -117,7 +116,8 @@ namespace MCRA.Simulation.Actions.TargetExposures {
             // Compute results
             var result = compute(
                 data,
-                progressReport.NewCompositeState(95)
+                progressReport.NewCompositeState(95),
+                isUncertaintyRun: false
             );
 
             // TODO, MCR analysis on target (internal) concentrations needs to be implemented
@@ -172,7 +172,8 @@ namespace MCRA.Simulation.Actions.TargetExposures {
             // Compute results
             var result = compute(
                 data,
-                new CompositeProgressState(progressReport.CancellationToken)
+                new CompositeProgressState(progressReport.CancellationToken),
+                isUncertaintyRun: true
             );
 
             // TODO: find a better way to compute uncertainty factorials
@@ -310,7 +311,8 @@ namespace MCRA.Simulation.Actions.TargetExposures {
         /// </summary>
         private TargetExposuresActionResult compute(
             ActionData data,
-            CompositeProgressState progressReport
+            CompositeProgressState progressReport,
+            bool isUncertaintyRun
         ) {
             var localProgress = progressReport.NewProgressState(10);
             var targetExposuresProgress = progressReport.NewCompositeState(90);
@@ -632,11 +634,12 @@ namespace MCRA.Simulation.Actions.TargetExposures {
             var targetExposuresCalculator = new InternalTargetExposuresCalculator(kineticConversionCalculatorProvider);
             var seedKineticModelParameterSampling = RandomUtils.CreateSeed(ModuleConfig.RandomSeed, (int)RandomSource.BME_DrawKineticModelParameters);
             var kineticConversionRandomGenerator = new McraRandomGenerator(seedKineticModelParameterSampling);
+            var keepPbkSimulationOutputs = !isUncertaintyRun && ModuleConfig.IsDetailedOutput;
 
             if (ModuleConfig.ExposureType == ExposureType.Acute) {
                 // Compute target exposures
                 localProgress.Update("Computing target exposures", 10);
-                var aggregateIndividualDayExposures = targetExposuresCalculator
+                var targetExposureResult = targetExposuresCalculator
                     .ComputeAcute(
                         combinedExternalIndividualDayExposures,
                         data.ActiveSubstances,
@@ -644,16 +647,18 @@ namespace MCRA.Simulation.Actions.TargetExposures {
                         externalExposureUnit,
                         [targetUnit],
                         kineticConversionRandomGenerator,
-                        targetExposuresProgress
+                        targetExposuresProgress,
+                        keepPbkSimulationOutputs
                     );
 
+                var aggregateIndividualDayExposures = targetExposureResult.Exposures;
                 result.AggregateIndividualDayExposures = aggregateIndividualDayExposures;
+                result.PbkCalculationResults = targetExposureResult.PbkCalculationResults;
 
                 // Compute kinetic conversion factors
                 localProgress.Update("Computing kinetic conversion factors", 80);
                 kineticConversionRandomGenerator.Reset();
-                var kineticConversionFactorCalculator = new KineticConversionFactorsCalculator(kineticConversionCalculatorProvider);
-                var kineticConversionFactors = kineticConversionFactorCalculator
+                var kineticConversionFactors = targetExposuresCalculator
                     .ComputeKineticConversionFactors(
                         data.ActiveSubstances,
                         ModuleConfig.ExposureRoutes,
@@ -666,7 +671,7 @@ namespace MCRA.Simulation.Actions.TargetExposures {
             } else {
                 // Compute target exposures
                 localProgress.Update("Computing target exposures", 10);
-                var aggregateIndividualExposures = targetExposuresCalculator
+                var targetExposureResult = targetExposuresCalculator
                     .ComputeChronic(
                         externalIndividualExposures,
                         data.ActiveSubstances,
@@ -674,16 +679,18 @@ namespace MCRA.Simulation.Actions.TargetExposures {
                         externalExposureUnit,
                         [targetUnit],
                         kineticConversionRandomGenerator,
-                        targetExposuresProgress
+                        targetExposuresProgress,
+                        keepPbkSimulationOutputs
                     );
 
+                var aggregateIndividualExposures = targetExposureResult.Exposures;
                 result.AggregateIndividualExposures = aggregateIndividualExposures;
+                result.PbkCalculationResults = targetExposureResult.PbkCalculationResults;
 
                 // Compute kinetic conversion factors
                 localProgress.Update("Computing kinetic conversion factors", 80);
                 kineticConversionRandomGenerator.Reset();
-                var kineticConversionFactorCalculator = new KineticConversionFactorsCalculator(kineticConversionCalculatorProvider);
-                var kineticConversionFactors = kineticConversionFactorCalculator
+                var kineticConversionFactors = targetExposuresCalculator
                     .ComputeKineticConversionFactors(
                         data.ActiveSubstances,
                         ModuleConfig.ExposureRoutes,

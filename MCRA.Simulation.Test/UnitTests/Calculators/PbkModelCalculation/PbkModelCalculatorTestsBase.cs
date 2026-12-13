@@ -62,8 +62,9 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation {
                 ExposureUnitTriple.FromExternalExposureUnit(ExternalExposureUnit.mgPerKgBWPerDay),
                 [targetUnit],
                 random,
-                new ProgressState()
-            );
+                new ProgressState(),
+                keepPbkSimulationOutputs: false
+            ).Exposures;
 
             var positiveExternalExposures = individualDayExposures
                 .Where(r => r.ExposuresPerPath
@@ -110,8 +111,9 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation {
                 ExposureUnitTriple.FromExternalExposureUnit(ExternalExposureUnit.mgPerKgBWPerDay),
                 [targetUnit],
                 random,
-                new ProgressState()
-            );
+                new ProgressState(),
+                keepPbkSimulationOutputs: false
+            ).Exposures;
 
             var positiveExternalExposures = individualExposures
                 .Where(r => r.ExposuresPerPath

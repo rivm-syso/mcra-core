@@ -2,10 +2,8 @@
 using MCRA.General;
 using MCRA.Simulation.Calculators.ExternalExposureCalculation;
 using MCRA.Simulation.Calculators.TargetExposuresCalculation;
-using MCRA.Simulation.Calculators.TargetExposuresCalculation.AggregateExposures;
 using MCRA.Simulation.Calculators.TargetExposuresCalculation.KineticConversionFactorCalculation;
 using MCRA.Simulation.Objects;
-using MCRA.Utils.ProgressReporting;
 using MCRA.Utils.Statistics;
 
 namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
@@ -20,24 +18,6 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
     public interface IKineticConversionCalculator {
 
         KineticConversionModelType ModelType { get; }
-
-        List<AggregateIndividualDayExposure> CalculateIndividualDayTargetExposures(
-            ICollection<IExternalIndividualDayExposure> individualDayExposures,
-            ICollection<ExposureRoute> routes,
-            ExposureUnitTriple exposureUnit,
-            ICollection<TargetUnit> targetUnits,
-            IRandom generator,
-            ProgressState progressState
-        );
-
-        List<AggregateIndividualExposure> CalculateIndividualTargetExposures(
-            ICollection<IExternalIndividualExposure> individualExposures,
-            ICollection<ExposureRoute> routes,
-            ExposureUnitTriple exposureUnit,
-            ICollection<TargetUnit> targetUnits,
-            IRandom generator,
-            ProgressState progressState
-        );
 
         /// <summary>
         /// Computes the internal substance amount/concentration that belongs to

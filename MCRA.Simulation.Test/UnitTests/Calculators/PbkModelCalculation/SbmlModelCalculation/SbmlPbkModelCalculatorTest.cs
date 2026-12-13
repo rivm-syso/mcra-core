@@ -268,8 +268,9 @@ namespace MCRA.Simulation.Test.UnitTests.Calculators.PbkModelCalculation.SbmlMod
                 ExposureUnitTriple.FromExternalExposureUnit(ExternalExposureUnit.mgPerKgBWPerDay),
                 [targetUnit],
                 random,
-                new ProgressState()
-            );
+                new ProgressState(),
+                keepPbkSimulationOutputs: false
+            ).Exposures;
             sw.Stop();
             Trace.WriteLine(message: $"Elapsed: {sw.Elapsed}");
             var positiveExternalExposures = individualDayExposures

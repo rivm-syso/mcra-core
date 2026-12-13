@@ -348,13 +348,29 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
             config.InternalModelType = InternalModelType.PBKModel;
             config.NonDietaryPopulationAlignmentMethod = PopulationAlignmentMethod.MatchIndividualID;
             var calculator = new TargetExposuresActionCalculator(project);
-            var (header, _) = TestRunUpdateSummarizeNominal(project, calculator, data, "TestAcuteInternalAggregateNomPBK");
+            var (header, actionResult) = TestRunUpdateSummarizeNominal(project, calculator, data, "TestAcuteInternalAggregateNomPBK");
+            var result = (TargetExposuresActionResult)actionResult;
+            Assert.HasCount(1, result.PbkCalculationResults);
+            var pbkResult = result.PbkCalculationResults.Single();
+            Assert.AreSame(substances.First(), pbkResult.Substance);
+            Assert.AreSame(instance, pbkResult.PbkModelInstance);
+            CollectionAssert.AreEquivalent(
+                result.AggregateIndividualDayExposures.Select(r => r.SimulatedIndividualDayId).ToArray(),
+                pbkResult.PbkSimulationOutputs.Select(r => r.SimulatedIndividualDayId.Value).ToArray()
+            );
 
             var factorialSet = new UncertaintyFactorialSet(UncertaintySource.Individuals);
             var uncertaintySourceGenerators = new Dictionary<UncertaintySource, IRandom> {
                 [UncertaintySource.Individuals] = random
             };
             TestRunUpdateSummarizeUncertainty(calculator, data, header, random, factorialSet, uncertaintySourceGenerators, reportFileName: "TestAcuteInternalAggregate");
+
+            project.ActionSettings.OutputSectionSelectionMethod = OutputSectionSelectionMethod.OptOut;
+            project.ActionSettings.OutputSections = [ActionType.TargetExposures.ToString()];
+            var noReportCalculator = new TargetExposuresActionCalculator(project);
+            var noReportResult = (TargetExposuresActionResult)noReportCalculator.Run(data, new MCRA.Utils.ProgressReporting.CompositeProgressState());
+            Assert.IsNull(noReportResult.PbkCalculationResults);
+            Assert.AreEqual(result.AggregateIndividualDayExposures.Count, noReportResult.AggregateIndividualDayExposures.Count);
         }
 
         /// <summary>
@@ -425,7 +441,17 @@ namespace MCRA.Simulation.Test.UnitTests.Actions {
             config.InternalModelType = InternalModelType.PBKModel;
             config.NonDietaryPopulationAlignmentMethod = PopulationAlignmentMethod.MatchIndividualID;
             var calculator = new TargetExposuresActionCalculator(project);
-            var (header, _) = TestRunUpdateSummarizeNominal(project, calculator, data, "TestChronicInternalAggregateNomPBK");
+            var (header, actionResult) = TestRunUpdateSummarizeNominal(project, calculator, data, "TestChronicInternalAggregateNomPBK");
+            var result = (TargetExposuresActionResult)actionResult;
+            Assert.HasCount(1, result.PbkCalculationResults);
+            var pbkResult = result.PbkCalculationResults.Single();
+            Assert.AreSame(substances.First(), pbkResult.Substance);
+            Assert.AreSame(instance, pbkResult.PbkModelInstance);
+            Assert.IsTrue(pbkResult.PbkSimulationOutputs.All(r => r.SimulatedIndividualDayId == null));
+            CollectionAssert.AreEquivalent(
+                result.AggregateIndividualExposures.Select(r => r.SimulatedIndividual.Id).ToArray(),
+                pbkResult.PbkSimulationOutputs.Select(r => r.SimulationOutput.SimulatedIndividual.Id).ToArray()
+            );
 
             var factorialSet = new UncertaintyFactorialSet(UncertaintySource.Individuals);
             var uncertaintySourceGenerators = new Dictionary<UncertaintySource, IRandom> {

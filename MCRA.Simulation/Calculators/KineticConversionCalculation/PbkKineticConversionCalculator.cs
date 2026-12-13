@@ -47,13 +47,14 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
         /// <summary>
         /// Computes peak target (internal) substance concentrations.
         /// </summary>
-        public List<AggregateIndividualDayExposure> CalculateIndividualDayTargetExposures(
+        public (List<AggregateIndividualDayExposure> Exposures, PbkTargetExposureCalculationResult PbkResult) CalculateIndividualDayTargetExposures(
             ICollection<IExternalIndividualDayExposure> individualDayExposures,
             ICollection<ExposureRoute> routes,
             ExposureUnitTriple exposureUnit,
             ICollection<TargetUnit> targetUnits,
             IRandom generator,
-            ProgressState progressState
+            ProgressState progressState,
+            bool keepPbkSimulationOutputs
         ) {
             var externalIndividualExposures = individualDayExposures
                 .Select(r => (r.SimulatedIndividual, new List<IExternalIndividualDayExposure>() { r }))
@@ -62,7 +63,7 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
             var timeSeriesExposureCharacterisationCalculator = TimeSeriesExposureCharacterisationCalculatorFactory
                 .Create(ExposureType.Acute, _simulationSettings);
 
-            var targetExposures = _pbkModelCalculator
+            var simulationOutput = _pbkModelCalculator
                 .Calculate(
                     externalIndividualExposures,
                     exposureUnit,
@@ -73,10 +74,14 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
                 );
 
             var result = new List<AggregateIndividualDayExposure>();
+            var simulationOutputs = keepPbkSimulationOutputs
+                ? new List<(int? SimulatedIndividualDayId, PbkSimulationOutput SimulationOutput)>()
+                : null;
             for (int i = 0; i < individualDayExposures.Count; i++) {
                 var externalIndividualExposure = individualDayExposures.ElementAt(i);
                 var targetIndividualExposure = timeSeriesExposureCharacterisationCalculator
-                    .ComputeSubstanceTargetExposures(targetExposures[i]);
+                    .ComputeSubstanceTargetExposures(simulationOutput[i]);
+                simulationOutputs?.Add((externalIndividualExposure.SimulatedIndividualDayId, simulationOutput[i]));
                 var internalIndividualExposure = new AggregateIndividualDayExposure() {
                     SimulatedIndividual = externalIndividualExposure.SimulatedIndividual,
                     SimulatedIndividualDayId = externalIndividualExposure.SimulatedIndividualDayId,
@@ -86,19 +91,24 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
                 };
                 result.Add(internalIndividualExposure);
             }
-            return result;
+            return (result, keepPbkSimulationOutputs ? new PbkTargetExposureCalculationResult {
+                Substance = Substance,
+                PbkModelInstance = ModelInstance,
+                PbkSimulationOutputs = simulationOutputs
+            } : null);
         }
 
         /// <summary>
         /// Computes long term target (internal) substance concentrations.
         /// </summary>
-        public List<AggregateIndividualExposure> CalculateIndividualTargetExposures(
+        public (List<AggregateIndividualExposure> Exposures, PbkTargetExposureCalculationResult PbkResult) CalculateIndividualTargetExposures(
             ICollection<IExternalIndividualExposure> individualExposures,
             ICollection<ExposureRoute> routes,
             ExposureUnitTriple exposureUnit,
             ICollection<TargetUnit> targetUnits,
             IRandom generator,
-            ProgressState progressState
+            ProgressState progressState,
+            bool keepPbkSimulationOutputs
         ) {
             var externalIndividualExposures = individualExposures
                 .Select(r => (r.SimulatedIndividual, r.ExternalIndividualDayExposures))
@@ -118,10 +128,14 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
                 .Create(ExposureType.Chronic, _simulationSettings);
 
             var result = new List<AggregateIndividualExposure>();
+            var simulationOutputs = keepPbkSimulationOutputs
+                ? new List<(int? SimulatedIndividualDayId, PbkSimulationOutput SimulationOutput)>()
+                : null;
             for (int i = 0; i < individualExposures.Count; i++) {
                 var externalIndividualExposure = individualExposures.ElementAt(i);
                 var targetIndividualExposure = timeSeriesExposureCharacterisationCalculator
                     .ComputeSubstanceTargetExposures(targetExposures[i]);
+                simulationOutputs?.Add((null, targetExposures[i]));
                 var internalIndividualExposure = new AggregateIndividualExposure() {
                     SimulatedIndividual = externalIndividualExposure.SimulatedIndividual,
                     ExternalIndividualExposure = externalIndividualExposure,
@@ -129,7 +143,11 @@ namespace MCRA.Simulation.Calculators.KineticConversionCalculation {
                 };
                 result.Add(internalIndividualExposure);
             }
-            return result;
+            return (result, keepPbkSimulationOutputs ? new PbkTargetExposureCalculationResult {
+                Substance = Substance,
+                PbkModelInstance = ModelInstance,
+                PbkSimulationOutputs = simulationOutputs
+            } : null);
         }
 
         /// <summary>
