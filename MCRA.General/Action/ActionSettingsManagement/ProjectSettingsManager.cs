@@ -1,6 +1,4 @@
 ﻿using MCRA.General.Action.Settings;
-using MCRA.General.ModuleDefinitions;
-using MCRA.General.ScopingTypeDefinitions;
 
 namespace MCRA.General.Action.ActionSettingsManagement {
     public sealed class ProjectSettingsManager {
@@ -20,18 +18,6 @@ namespace MCRA.General.Action.ActionSettingsManagement {
             bool isCompute
         ) {
             project.GetModuleConfiguration(actionType).IsCompute = isCompute;
-            if (isCompute) {
-                var module = McraModuleDefinitions.Instance.ModuleDefinitions[actionType];
-                if (module.SourceTableGroup != SourceTableGroup.Unknown) {
-                    var moduleScopingTypes = McraScopingTypeDefinitions.Instance
-                        .TableGroupScopingTypesLookup[module.SourceTableGroup]?
-                        .Select(r => r.Id)
-                        .ToHashSet();
-                    if (moduleScopingTypes?.Count > 0) {
-                        project.LoopScopingTypes.RemoveWhere(moduleScopingTypes.Contains);
-                    }
-                }
-            }
         }
 
         /// <summary>
@@ -64,7 +50,7 @@ namespace MCRA.General.Action.ActionSettingsManagement {
         /// <param name="codes"></param>
         public void ReduceScope(ProjectDto project, ScopingType scopingType, string[] codes) {
             var codesInScope = GetFilterCodes(project, scopingType);
-            if (!codesInScope.Any()) {
+            if (codesInScope.Count == 0) {
                 project.SetFilterCodes(scopingType, codes);
             } else {
                 var newScope = codesInScope.Where(r => !codes.Contains(r));
