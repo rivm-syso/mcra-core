@@ -19,7 +19,9 @@ namespace MCRA.Simulation.OutputGeneration.Views {
                 } else {
                     hiddenProperties.Add(nameof(RiskContributionBySubstanceRecord.Contribution));
                 }
-
+                if (Model.IndividualContributionRecords.All(c => string.IsNullOrEmpty(c.BiologicalMatrix))) {
+                    hiddenProperties.Add(nameof(RiskContributionBySubstanceRecord.BiologicalMatrix));
+                }
                 sb.Append(TableHelpers.CsvExportLink(
                     "IndividualContributionsUpperBoxPlotTable", Model, Model.BoxPlotRecords, ViewBag, true, true)
                 );

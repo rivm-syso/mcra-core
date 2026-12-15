@@ -17,6 +17,9 @@ namespace MCRA.Simulation.OutputGeneration.Views {
                 }
                 hiddenProperties.Add(nameof(RiskContributionBySubstanceRecord.MeanAll));
                 hiddenProperties.Add(nameof(RiskContributionBySubstanceRecord.Stratification));
+                if (Model.ContributionRecords.All(c => string.IsNullOrEmpty(c.BiologicalMatrix))) {
+                    hiddenProperties.Add(nameof(RiskContributionBySubstanceRecord.BiologicalMatrix));
+                }
 
                 //Render HTML
                 if (Model.ContributionRecords.Any()) {

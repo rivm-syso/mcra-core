@@ -18,6 +18,9 @@ namespace MCRA.Simulation.OutputGeneration.Views {
                 hiddenProperties.Add(nameof(RiskContributionBySubstanceRecord.MeanContribution));
                 results = [.. Model.ContributionRecords.Where(c => c.Contribution > 0)];
             }
+            if (Model.ContributionRecords.All(c => string.IsNullOrEmpty(c.BiologicalMatrix))) {
+                hiddenProperties.Add(nameof(RiskContributionBySubstanceRecord.BiologicalMatrix));
+            }
             var unstratifiedHiddenProperties = new List<string>(hiddenProperties) {
                 "Stratification"
             };
