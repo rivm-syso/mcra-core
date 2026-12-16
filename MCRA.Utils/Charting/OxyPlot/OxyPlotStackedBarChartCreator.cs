@@ -1,4 +1,5 @@
-﻿using OxyPlot;
+﻿using System.Text.RegularExpressions;
+using OxyPlot;
 using OxyPlot.Axes;
 using OxyPlot.Legends;
 using OxyPlot.Series;
@@ -11,8 +12,12 @@ namespace MCRA.Utils.Charting.OxyPlot {
             List<BarDataPoint> data,
             OxyPalette palette = null
         ) {
+            var allCategories = data.Select(d => d.Category)
+                .Distinct()
+                .OrderBy(c => getSortWeight(c))
+                .ThenBy(c => c)
+                .ToList();
 
-            var stratifiers = data.Select(d => d.Category).ToHashSet();
             var plotModel = createDefaultPlotModel(string.Empty);
             plotModel.IsLegendVisible = true;
 
@@ -21,7 +26,7 @@ namespace MCRA.Utils.Charting.OxyPlot {
                 MinorStep = 1,
                 Angle = -15
             };
-            foreach (var stratifier in stratifiers) {
+            foreach (var stratifier in allCategories) {
                 categoryAxis.Labels.Add($"{stratifier}");
             }
             plotModel.Axes.Add(categoryAxis);
@@ -34,7 +39,6 @@ namespace MCRA.Utils.Charting.OxyPlot {
             };
             plotModel.Axes.Add(linearAxis);
             var groups = data.GroupBy(c => c.Serie).ToList();
-            var allCategories = data.Select(d => d.Category).OrderBy(c => c).ToHashSet();
             if (palette == null) {
                 palette = CustomPalettes.DistinctTone(groups.Count);
             }
@@ -115,9 +119,21 @@ namespace MCRA.Utils.Charting.OxyPlot {
                     plotModel.Series.Add(othersSeries);
                 }
             }
-
-
             return plotModel;
+        }
+        private static double getSortWeight(string category) {
+            // Match the first sequence of digits in the string
+            var match = Regex.Match(category, @"\d+");
+
+            if (!match.Success)
+                return double.MaxValue; // Push pure text categories after numbers (or use -1 for before)
+            var number = double.Parse(match.Value);
+
+            // Adjust slightly so '<=18' (17.9) comes before '18-65' (18.0), and '>65' (65.1) comes after '65' (65.0)
+            if (category.StartsWith("<")) return number - 0.1;
+            if (category.StartsWith(">")) return number + 0.1;
+
+            return number;
         }
     }
 }

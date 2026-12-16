@@ -52,7 +52,7 @@ namespace MCRA.Simulation.OutputGeneration {
         /// <returns></returns>
         private PlotModel create(IEnumerable<PieSlice> pieSlices) {
             var noSlices = getNumberOfSlices(pieSlices);
-            var palette = CustomPalettes.GorgeousTone(noSlices);
+            var palette = CustomPalettes.DistinctTone(noSlices);
             var plotModel = create(pieSlices, noSlices, palette);
             return plotModel;
         }
