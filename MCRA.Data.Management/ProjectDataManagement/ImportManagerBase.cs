@@ -173,27 +173,45 @@ namespace MCRA.Data.Management {
                 var dsIdLookup = rawFiles.ToDictionary(fi => fi.Name, fi => (IRawDataSourceVersion)null, StringComparer.OrdinalIgnoreCase);
                 var sourceTableGroups = new Dictionary<SourceTableGroup, HashSet<IRawDataSourceVersion>>();
 
-                //if there are any entries in the mapping records for which there is no data file
-                //throw an exception
-                var pathFromName = true;
-                var dsFileNames = hasDataConfig
-                                ? dsMappings.Select(ds => ds.Name).ToHashSet(StringComparer.OrdinalIgnoreCase)
-                                : [Path.GetFileName(tempZippedCsvFilePath)];
+                var dsConfigFileNames = hasDataConfig
+                    ? dsMappings.Select(ds => ds.Name).ToHashSet(StringComparer.OrdinalIgnoreCase)
+                    : [Path.GetFileName(tempZippedCsvFilePath)];
 
-                if (hasDataConfig && dsFileNames.Any(fn => !dsIdLookup.ContainsKey(fn))) {
-                    // for older files, the RawDataSourcePath is used
-                    dsFileNames = dsMappings.Select(ds => ds.RawDataSourcePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                // For older files, the RawDataSourcePath is used
+                var pathFromName = true;
+                if (hasDataConfig && dsConfigFileNames.Any(fn => !dsIdLookup.ContainsKey(fn))) {
+                    dsConfigFileNames = dsMappings.Select(ds => ds.RawDataSourcePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
                     pathFromName = false;
-                    if (dsFileNames.Any(fn => !dsIdLookup.ContainsKey(fn))) {
-                        throw new Exception("The data source configuration contains reference(s) to a data file " +
-                                        "that is not available in the Data folder of the zip file.");
+                }
+
+                // If there are any entries in the mapping records for which there is no data file
+                // or if the checksums do not match, then throw an exception
+                if (hasDataConfig) {
+                    var fileLookup  = rawFiles.ToDictionary(r => r.Name);
+                    foreach (var mapping in dsMappings) {
+                        var name = pathFromName ? mapping.Name : mapping.RawDataSourcePath;
+                        if (!fileLookup.TryGetValue(name, out var file)) {
+                            throw new Exception(
+                                $"The data source configuration contains reference(s) to a data file " +
+                                "that is not available in the Data folder of the zip file."
+                            );
+                        }
+                        if (!string.IsNullOrEmpty(mapping.Checksum)) {
+                            var fileChecksum = DataSourceReaderBase.CalculateFileHashBase64(file.FullName);
+                            if (fileChecksum != mapping.Checksum) {
+                                throw new Exception(
+                                    $"File checksum of data file [{file.Name}] does not match the checksum of " +
+                                    $"the data source configuration."
+                                );
+                            }
+                        }
                     }
                 }
 
                 var rawDsVersionId = 1;
                 var fileCopyProgressStepSize = 99 / rawFiles.Length;
                 foreach (var file in rawFiles) {
-                    if (dsFileNames.Contains(file.Name)) {
+                    if (dsConfigFileNames.Contains(file.Name)) {
                         var sourceFileInfo = new FileInfo(file.FullName);
                         var version = new RawDataSourceVersion {
                             id = rawDsVersionId++,
@@ -202,7 +220,6 @@ namespace MCRA.Data.Management {
                             FullPath = file.FullName,
                             DataSourcePath = file.DirectoryName,
                             VersionNumber = 1,
-                            // Calculate checksum
                             Checksum = DataSourceReaderBase.CalculateFileHashBase64(file.FullName)
                         };
 
