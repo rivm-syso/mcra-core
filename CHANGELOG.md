@@ -1,5 +1,19 @@
 # Change Log
 
+## Version 10.3.7 (2026-12-18)
+
+### Added
+
+- Update HBM Time point analysis to create timepoints based on sampling year (#2579)
+- Add doses to individual PBK simulation drilldown tabs
+- Add option to limit number of PBK simulation drilldown records in kinetic conversion factors module
+- Add simulation specific parameters to PBK simulation drilldown section of kinetic conversion factors calculation
+
+### Fixed
+
+- Add data source checksum checks on import of actions (#2576)
+- Wrong categories are used in stacked barcharts, also correct order for age ranges. Use identical colors in pie and stackedbar
+
 ## Version 10.3.6 (2026-12-09)
 
 ### Added
